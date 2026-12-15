@@ -13,6 +13,7 @@ Caixa de entrada pessoal para links, documentos, ideias, prints e tarefas, organ
 - **Ideias paradas**: itens sem editar, mover ou abrir há mais de N dias aparecem numa faixa, no menu e, se configurado, num aviso no celular
 - Lixeira de 30 dias, seleção múltipla (segure um card no celular, ou tecla S / Ctrl+clique no computador)
 - Itens sensíveis (borrados até tocar), modo escuro "café torrado", atalhos de teclado (`?` mostra a lista)
+- **Assinador** (menu): guarde suas assinaturas (foto com fundo removido no próprio aparelho) e assine ou preencha PDFs com assinatura, texto e carimbo de data e hora; exporta um PDF novo. As assinaturas ficam salvas junto com as colunas (tabela `caixa_colunas`, `tipo: "assinatura"`), sem SQL novo
 - App instalável (PWA) e backup em JSON
 
 ## Atualização de novembro de 2026 (v2)
@@ -49,6 +50,6 @@ No iPhone, os avisos só funcionam com o app instalado pela tela de início (iOS
 
 ## Mapa do `index.html`
 
-1 Estilos · 2 Estrutura · 3 Configuração · 4 Armazenamento (Claude, Supabase, navegador) · 5 Modelo e regras · 6 Telas · 7 Instalação · 8 Tema e atalhos · 9 Leitura de texto · 10 Agenda · 11 Avisos · 12 Inicialização
+1 Estilos · 2 Estrutura · 3 Configuração · 4 Armazenamento (Claude, Supabase, navegador) · 5 Modelo e regras · 6 Telas · 7 Instalação · 8 Tema e atalhos · 9 Leitura de texto · 10 Agenda · 11 Avisos · 12 Assinador · 13 Inicialização
 
 Os dados de cada item e coluna ficam em JSON (coluna `dados`) nas tabelas `caixa_itens` e `caixa_colunas`. Os ajustes que valem em todos os aparelhos (como os dias para "parada") ficam num documento `tipo: "meta"` em `caixa_colunas`.

@@ -325,6 +325,48 @@ kbd{font-family:inherit;font-size:12px;font-weight:700;background:var(--creme);b
 .cartao.tile .tile-nome{font-size:12px;font-weight:600;padding:5px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .selecionando .cartao.compacto,.selecionando .cartao.tile{padding-left:inherit}
 .selecionando .cartao.compacto{padding-left:38px}
+
+/* Assinador */
+.as .segm{display:flex;width:100%;margin-bottom:14px}
+.as .segm button{flex:1}
+.as-th{background:repeating-conic-gradient(#e7dccb 0 25%,#fff 0 50%) 0 0/12px 12px;border-radius:10px;padding:6px;flex:none}
+.as-th img{display:block;max-height:48px;max-width:96px}
+.as-nome{width:100%;background:var(--campo);border:1px solid var(--borda);border-radius:8px;padding:7px 10px;outline:none;font-weight:600}
+.as-nome:focus{border-color:var(--caramelo)}
+.as-arq{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--campo);border:1.5px dashed var(--borda);border-radius:14px;padding:12px}
+.as-arq-nome{font-size:13px;color:var(--texto-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.as-range{margin:12px 0;font-size:13px;color:var(--texto-2)}
+.as-range b{color:var(--texto)}
+.as-range input{display:block;width:100%;margin-top:6px;accent-color:var(--mocha)}
+.as-quadro{border-radius:14px;background:repeating-conic-gradient(#e7dccb 0 25%,#fff 0 50%) 0 0/16px 16px;display:flex;justify-content:center;align-items:center;padding:14px;min-height:130px}
+.as-quadro canvas{display:block;max-width:100%}
+.as-msg{font-size:13px;color:var(--texto-2);min-height:1.2em;margin:8px 0}
+.as-aviso{background:var(--creme);border:1.5px dashed var(--latte);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--texto-2);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.as-aviso b{color:var(--texto)}
+.as-passos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.as-passo{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:12px;color:var(--texto-2);text-align:left}
+.as-passo .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--borda);background:var(--espuma);color:var(--texto);font-weight:700;font-size:12px}
+.as-passo .barra{height:3px;border-radius:3px;background:var(--borda);align-self:stretch}
+.as-passo.on{color:var(--texto);font-weight:700}
+.as-passo.on .n{background:var(--espresso);border-color:var(--espresso);color:var(--espuma)}
+.as-passo.on .barra,.as-passo.feito .barra{background:var(--caramelo)}
+.as-passo:disabled{opacity:.45;cursor:default}
+.as-nav{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;font-size:13.5px;color:var(--texto-2)}
+.as-nav .ib:disabled{opacity:.3;cursor:default}
+.as-stage{position:relative;width:100%;container-type:inline-size;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--sombra);aspect-ratio:210/297}
+.as-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.as-layer{position:absolute;inset:0}
+.as-item{position:absolute;cursor:move;touch-action:none;outline:1.5px dashed transparent;outline-offset:4px;border-radius:4px}
+.as-item.sel{outline-color:var(--caramelo)}
+.as-item.sig{container-type:inline-size}
+.as-item.sig img{display:block;width:100%;height:auto;pointer-events:none}
+.as-item.txt{white-space:pre;color:#111;font-family:Helvetica,Arial,sans-serif;line-height:1.2;min-width:1.5em}
+.as-carimbo{font-size:4.5cqw;font-family:Helvetica,Arial,sans-serif;color:#111;white-space:nowrap;line-height:1.2;margin-top:1%;pointer-events:none}
+.as-props{margin-top:14px;border-top:1px solid var(--borda);padding-top:14px}
+.as-tit{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--texto-2);margin-bottom:8px;font-weight:700}
+.as-dica{color:var(--texto-2);font-size:13px;margin:0}
+.as-check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
+.as-check input{width:18px;height:18px;accent-color:var(--mocha)}
 </style>
 </head>
 <body>
@@ -335,6 +377,7 @@ kbd{font-family:inherit;font-size:12px;font-weight:700;background:var(--creme);b
 <nav class="menu" id="menu" aria-label="Menu">
   <div class="marca"><span class="col-ico" style="background:var(--espresso)" data-ico="box"></span>Caixa Pessoal</div>
   <a href="#caixa" data-rota="caixa"><span data-ico="layout"></span>Caixa</a>
+  <a href="#assinador" data-rota="assinador"><span data-ico="edit"></span>Assinador</a>
   <a href="#paradas" data-rota="paradas"><span data-ico="clock"></span>Paradas<span class="cont hidden" id="menu-paradas"></span></a>
   <a href="#arquivados" data-rota="arquivados"><span data-ico="archive"></span>Arquivados</a>
   <a href="#lixeira" data-rota="lixeira"><span data-ico="trash"></span>Lixeira</a>
@@ -383,7 +426,8 @@ const LIBS = {
   tesseract: "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
   tesseractLang: "https://cdn.jsdelivr.net/npm/@tesseract.js-data/por/4.0.0_best_int",
   pdf: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
-  pdfWorker: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"
+  pdfWorker: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
+  pdfLib: "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"
 };
 
 /* =====================================================================
@@ -662,7 +706,7 @@ function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","
 function novoId(p){ return p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 function agora(){ return new Date().toISOString(); }
 
-const E = { colunas: [], itens: [], busca: "", tag: null, rota: "caixa", sel: null, meta: null, agenda: {}, revelados: new Set() };
+const E = { colunas: [], itens: [], assinaturas: [], busca: "", tag: null, rota: "caixa", sel: null, meta: null, agenda: {}, revelados: new Set() };
 
 const COLUNAS_PADRAO = [
   { nome:"Links", icone:"link", cor:"#6F4E37", destino:"link" },
@@ -820,7 +864,7 @@ function proximaOrdem(colId, noTopo){
 function preencherIcones(raiz){ (raiz||document).querySelectorAll("[data-ico]").forEach(el => { if(!el.dataset.ok){ el.insertAdjacentHTML("afterbegin", ico(el.dataset.ico, el.hasAttribute("data-sm"))); el.dataset.ok = 1; } }); }
 
 /* 6.1 Navegação */
-const ROTAS = { caixa:"Caixa", paradas:"Paradas", arquivados:"Arquivados", lixeira:"Lixeira", colunas:"Colunas", ajustes:"Configurações" };
+const ROTAS = { caixa:"Caixa", assinador:"Assinador", paradas:"Paradas", arquivados:"Arquivados", lixeira:"Lixeira", colunas:"Colunas", ajustes:"Configurações" };
 function irPara(){
   const r = location.hash.replace("#", "");
   E.rota = ROTAS[r] ? r : "caixa";
@@ -832,7 +876,7 @@ function irPara(){
   fecharMenu(); desenhar(); window.scrollTo(0, 0);
 }
 function desenhar(){
-  ({ caixa: telaCaixa, paradas: telaParadas, arquivados: telaArquivados, lixeira: telaLixeira, colunas: telaColunas, ajustes: telaAjustes })[E.rota]();
+  ({ caixa: telaCaixa, assinador: telaAssinador, paradas: telaParadas, arquivados: telaArquivados, lixeira: telaLixeira, colunas: telaColunas, ajustes: telaAjustes })[E.rota]();
   atualizarContadorParadas();
 }
 function atualizarContadorParadas(){
@@ -2181,7 +2225,430 @@ $$);`;
 };
 
 /* =====================================================================
-   12. INICIALIZAÇÃO
+   12. ASSINADOR (assinatura visual em PDF)
+   Minhas assinaturas: foto da assinatura, fundo removido no próprio aparelho,
+   salva como doc {tipo:"assinatura"} junto com as colunas.
+   Assinar documento: PDF renderizado com PDF.js; assinaturas e textos são
+   posicionados em % da página e gravados no PDF original com pdf-lib.
+   ===================================================================== */
+const Ass = {
+  aba: "assinaturas", passo: 0, criando: false,
+  raw: null, recorte: null, k: 25, nomeFoto: "", nomeNovo: "",
+  bytes: null, pdf: null, nomeArq: "", total: 0, pagina: 1, itens: [], sel: null, seq: 1,
+  final: null, finalDoc: null, paginaFinal: 1, tok: 0, tokF: 0
+};
+const ASS_BASE = 0.9465;   // linha de base do texto (fonte com altura de linha 1.2) em relação ao topo
+
+const assPorId = id => E.assinaturas.find(s => s.id === id);
+const assOrdenadas = () => [...E.assinaturas].sort((a, b) => (a.criadoEm || "").localeCompare(b.criadoEm || ""));
+const assDois = n => String(n).padStart(2, "0");
+const assDataHora = d => `${assDois(d.getDate())}/${assDois(d.getMonth() + 1)}/${d.getFullYear()} às ${assDois(d.getHours())}:${assDois(d.getMinutes())}`;
+const assCarimbo = d => `Assinado em ${assDois(d.getDate())}/${assDois(d.getMonth() + 1)}/${d.getFullYear()} ${assDois(d.getHours())}:${assDois(d.getMinutes())}`;
+const assLimitar = (v, a, b) => Math.min(Math.max(v, a), b);
+const assNaTela = () => E.rota === "assinador" && !!$("#as-corpo");
+
+async function assGarantirPdfJs(){
+  if(!window.pdfjsLib){ await carregarScript(LIBS.pdf); pdfjsLib.GlobalWorkerOptions.workerSrc = LIBS.pdfWorker; }
+}
+async function assGarantirPdfLib(){ if(!window.PDFLib) await carregarScript(LIBS.pdfLib); }
+
+/* ---------- remoção de fundo (limiar local, no aparelho) ---------- */
+function assBlur(src, w, h, r){
+  const tmp = new Float32Array(w * h), out = new Float32Array(w * h), div = 2 * r + 1;
+  for(let y = 0; y < h; y++){
+    const o = y * w; let soma = 0;
+    for(let i = -r; i <= r; i++) soma += src[o + assLimitar(i, 0, w - 1)];
+    for(let x = 0; x < w; x++){
+      tmp[o + x] = soma / div;
+      soma += src[o + assLimitar(x + r + 1, 0, w - 1)] - src[o + assLimitar(x - r, 0, w - 1)];
+    }
+  }
+  for(let x = 0; x < w; x++){
+    let soma = 0;
+    for(let i = -r; i <= r; i++) soma += tmp[assLimitar(i, 0, h - 1) * w + x];
+    for(let y = 0; y < h; y++){
+      out[y * w + x] = soma / div;
+      soma += tmp[assLimitar(y + r + 1, 0, h - 1) * w + x] - tmp[assLimitar(y - r, 0, h - 1) * w + x];
+    }
+  }
+  return out;
+}
+function assRecortar(src, k){
+  const s = Math.min(1, 900 / Math.max(src.width, src.height));
+  const w = Math.round(src.width * s), h = Math.round(src.height * s);
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const cx = cv.getContext("2d"); cx.drawImage(src, 0, 0, w, h);
+  const d = cx.getImageData(0, 0, w, h).data;
+  const cinza = new Float32Array(w * h);
+  for(let i = 0; i < w * h; i++){ const j = i * 4; cinza[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2]; }
+  const fundo = assBlur(cinza, w, h, Math.max(8, Math.round(Math.min(w, h) / 6)));
+  const mascara = new Uint8Array(w * h);
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+    const i = y * w + x;
+    if(cinza[i] < fundo[i] * (1 - k)){
+      mascara[i] = 1;
+      if(x < x0) x0 = x; if(x > x1) x1 = x;
+      if(y < y0) y0 = y; if(y > y1) y1 = y;
+    }
+  }
+  if(x1 < 0) return null;
+  const pad = 6;
+  x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+  const saida = document.createElement("canvas"); saida.width = bw; saida.height = bh;
+  const ox = saida.getContext("2d"), img = ox.createImageData(bw, bh);
+  for(let y = 0; y < bh; y++) for(let x = 0; x < bw; x++){
+    const si = (y + y0) * w + (x + x0), di = (y * bw + x) * 4, sj = si * 4;
+    if(mascara[si]){ img.data[di] = d[sj]; img.data[di + 1] = d[sj + 1]; img.data[di + 2] = d[sj + 2]; img.data[di + 3] = 255; }
+  }
+  ox.putImageData(img, 0, 0);
+  return saida;
+}
+
+/* ---------- tela ---------- */
+function telaAssinador(){
+  main.innerHTML = `<div class="pagina as">
+    <div class="segm as-abas" id="as-abas"><button data-a="assinaturas">Minhas assinaturas</button><button data-a="documento">Assinar documento</button></div>
+    <div id="as-corpo"></div></div>`;
+  main.querySelectorAll("#as-abas button").forEach(b => b.onclick = () => { Ass.aba = b.dataset.a; telaAssinador(); window.scrollTo(0, 0); });
+  desenharAss();
+}
+function desenharAss(){
+  main.querySelectorAll("#as-abas button").forEach(b => b.classList.toggle("on", b.dataset.a === Ass.aba));
+  if(Ass.aba === "assinaturas") assMinhas(); else assDocumento();
+}
+
+/* ---------- aba: minhas assinaturas ---------- */
+function assMinhas(){
+  const lista = assOrdenadas();
+  $("#as-corpo").innerHTML = `
+    <div class="cartao-cfg"><h4>Minhas assinaturas</h4><p>Tudo o que está salvo aparece aqui. Renomeie ou apague o que não quiser usar.</p>
+      ${lista.length ? `<div class="lista-p">${lista.map(s => `<div class="linha-p" data-id="${s.id}">
+        <div class="as-th"><img src="${s.png}" alt=""></div>
+        <div class="meio"><input class="as-nome" value="${esc(s.nome)}" maxlength="30" aria-label="Nome da assinatura"><small>Salva em ${assDataHora(new Date(s.criadoEm))}</small></div>
+        <button class="ib" data-a="del" title="Apagar" aria-label="Apagar assinatura" style="color:var(--terracota)">${ico("trash", 1)}</button></div>`).join("")}</div>` : `<div class="vazio">Nenhuma assinatura salva ainda.</div>`}
+      <div class="acoes ${Ass.criando ? "hidden" : ""}" id="as-nova-box" style="margin-top:12px"><button class="bt pri" id="as-nova">${ico("plus", 1)}Nova assinatura</button></div>
+    </div>
+    <div id="as-form"></div>`;
+  $("#as-corpo").querySelectorAll(".linha-p").forEach(l => {
+    const s = assPorId(l.dataset.id), inp = l.querySelector(".as-nome");
+    inp.onchange = () => { s.nome = inp.value.trim() || s.nome; inp.value = s.nome; salvar(s); };
+    l.querySelector('[data-a="del"]').onclick = async () => {
+      if(!await confirmar("Apagar assinatura?", `“${s.nome}” será apagada. Os itens dela num documento em preparação também saem.`, "Apagar")) return;
+      E.assinaturas = E.assinaturas.filter(x => x !== s);
+      Ass.itens = Ass.itens.filter(i => i.sigId !== s.id);
+      try{ await Store.apagar(s.id); }catch(e){ aviso("Não consegui apagar."); }
+      if(assNaTela()) assMinhas();
+    };
+  });
+  $("#as-nova").onclick = () => { Ass.criando = true; assLimparForm(); $("#as-nova-box").classList.add("hidden"); assForm(); $("#as-form").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  assForm();
+}
+function assLimparForm(){ Ass.raw = null; Ass.recorte = null; Ass.k = 25; Ass.nomeFoto = ""; Ass.nomeNovo = ""; }
+function assForm(){
+  const box = $("#as-form"); if(!box) return;
+  if(!Ass.criando){ box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="cartao-cfg"><h4>Nova assinatura</h4><p>Tire a foto com boa luz e fundo claro. A remoção de fundo roda no seu aparelho.</p>
+    <div class="as-arq"><button class="bt pri" id="as-foto">Escolher arquivo</button><span class="as-arq-nome">${esc(Ass.nomeFoto || "Nenhum arquivo escolhido")}</span><input type="file" id="as-foto-in" accept="image/*" class="hidden"></div>
+    <div class="as-range"><label for="as-k">Sensibilidade do recorte: <b id="as-kv">${Ass.k}</b></label><input type="range" id="as-k" min="5" max="60" value="${Ass.k}"></div>
+    <div class="as-quadro"><canvas id="as-prev" width="10" height="10"></canvas></div>
+    <p class="as-msg" id="as-msg"></p>
+    <div class="campo"><label for="as-nome-novo">Nome da assinatura</label><input id="as-nome-novo" maxlength="30" placeholder="Ex.: Assinatura completa" value="${esc(Ass.nomeNovo)}"></div>
+    <div class="acoes"><button class="bt pri" id="as-salvar" disabled>Salvar assinatura</button><button class="bt leve" id="as-cancelar">Cancelar</button></div></div>`;
+  $("#as-foto").onclick = () => $("#as-foto-in").click();
+  $("#as-foto-in").onchange = e => { const f = e.target.files[0]; if(f) assLerFoto(f); e.target.value = ""; };
+  $("#as-k").oninput = e => { Ass.k = +e.target.value; $("#as-kv").textContent = Ass.k; assProcessar(); };
+  $("#as-nome-novo").oninput = e => { Ass.nomeNovo = e.target.value; };
+  $("#as-cancelar").onclick = () => { Ass.criando = false; assLimparForm(); assMinhas(); };
+  $("#as-salvar").onclick = assSalvar;
+  if(Ass.raw) assProcessar();
+}
+async function assLerFoto(f){
+  let bmp;
+  try{ bmp = await createImageBitmap(f); }catch(e){ aviso("Não consegui abrir essa imagem."); return; }
+  const s = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  Ass.raw = c; Ass.nomeFoto = f.name;
+  const n = document.querySelector("#as-form .as-arq-nome"); if(n) n.textContent = f.name;
+  assProcessar();
+}
+function assProcessar(){
+  const cv = $("#as-prev"); if(!cv || !Ass.raw) return;
+  const out = assRecortar(Ass.raw, Ass.k / 100), pv = cv.getContext("2d");
+  Ass.recorte = out;
+  if(!out){
+    cv.width = 260; cv.height = 60; pv.clearRect(0, 0, 260, 60);
+    $("#as-msg").textContent = "Não encontrei traços. Tente mais luz ou aumente a sensibilidade.";
+    $("#as-salvar").disabled = true; return;
+  }
+  const sc = Math.min(1, 300 / out.width);
+  cv.width = Math.round(out.width * sc); cv.height = Math.round(out.height * sc);
+  pv.drawImage(out, 0, 0, cv.width, cv.height);
+  $("#as-msg").textContent = ""; $("#as-salvar").disabled = false;
+}
+function assSalvar(){
+  const out = Ass.recorte; if(!out) return;
+  const sc = Math.min(1, 700 / out.width);
+  const c = document.createElement("canvas"); c.width = Math.round(out.width * sc); c.height = Math.round(out.height * sc);
+  c.getContext("2d").drawImage(out, 0, 0, c.width, c.height);
+  const nome = ($("#as-nome-novo").value || "").trim() || `Assinatura ${E.assinaturas.length + 1}`;
+  const s = { id: novoId("s"), tipo: "assinatura", nome, png: c.toDataURL("image/png"), criadoEm: agora() };
+  E.assinaturas.push(s); salvar(s);
+  Ass.criando = false; assLimparForm();
+  assMinhas(); aviso("Assinatura salva");
+}
+
+/* ---------- aba: assinar documento ---------- */
+function assDocumento(){
+  const nomes = ["Documento", "Preencher", "Resultado"];
+  $("#as-corpo").innerHTML = `<div class="as-passos">${nomes.map((n, i) => {
+    const off = (i === 1 && !Ass.pdf) || (i === 2 && !Ass.final);
+    return `<button class="as-passo ${i === Ass.passo ? "on" : ""} ${i < Ass.passo ? "feito" : ""}" data-p="${i}" ${off ? "disabled" : ""}><span class="n">${i + 1}</span>${n}<span class="barra"></span></button>`;
+  }).join("")}</div><div id="as-passo"></div>`;
+  $("#as-corpo").querySelectorAll(".as-passo").forEach(b => b.onclick = () => { Ass.passo = +b.dataset.p; assDocumento(); window.scrollTo(0, 0); });
+  [assP0, assP1, assP2][Ass.passo]();
+}
+
+/* passo 1: anexar o PDF */
+function assP0(){
+  $("#as-passo").innerHTML = `<div class="cartao-cfg"><h4>Documento</h4><p>Anexe o PDF que você quer assinar ou preencher.</p>
+    <div class="as-arq"><button class="bt pri" id="as-doc">Escolher arquivo</button><span class="as-arq-nome">${esc(Ass.nomeArq || "Nenhum arquivo escolhido")}</span><input type="file" id="as-doc-in" accept="application/pdf,.pdf" class="hidden"></div>
+    <p class="as-msg" id="as-doc-msg">${Ass.pdf ? `${Ass.total} ${Ass.total === 1 ? "página" : "páginas"}` : ""}</p>
+    <div class="acoes"><span class="esp"></span><button class="bt pri" id="as-prox" ${Ass.pdf ? "" : "disabled"}>Próximo →</button></div></div>`;
+  $("#as-doc").onclick = () => $("#as-doc-in").click();
+  $("#as-doc-in").onchange = e => { const f = e.target.files[0]; if(f) assAbrirPdf(f); e.target.value = ""; };
+  $("#as-prox").onclick = () => { Ass.passo = 1; assDocumento(); window.scrollTo(0, 0); };
+}
+async function assAbrirPdf(f){
+  const msg = $("#as-doc-msg");
+  if(!/pdf/i.test(f.type || "") && !/\.pdf$/i.test(f.name)){ if(msg) msg.textContent = "Escolha um arquivo PDF."; return; }
+  if(msg) msg.textContent = "Abrindo…";
+  try{
+    await assGarantirPdfJs();
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const doc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+    if(Ass.pdf){ try{ Ass.pdf.destroy(); }catch(e){} }
+    Object.assign(Ass, { bytes, pdf: doc, nomeArq: f.name, total: doc.numPages, pagina: 1, itens: [], sel: null, final: null });
+  }catch(e){
+    console.error(e);
+    const m = $("#as-doc-msg"); if(m) m.textContent = "Não consegui abrir esse PDF. Ele pode estar protegido por senha ou danificado.";
+    return;
+  }
+  if(E.rota === "assinador" && Ass.aba === "documento" && Ass.passo === 0) assDocumento();
+}
+
+/* pinta uma página do PDF no canvas, sem travar quando o usuário troca rápido de página */
+async function assPintar(doc, n, palco, canvas, chave){
+  const tok = ++Ass[chave];
+  const pg = await doc.getPage(n);
+  const stage = $(palco); if(tok !== Ass[chave] || !stage) return;
+  const v1 = pg.getViewport({ scale: 1 });
+  stage.style.aspectRatio = `${v1.width} / ${v1.height}`;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const vp = pg.getViewport({ scale: (stage.clientWidth || 600) / v1.width * dpr });
+  const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+  await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+  const atual = $(canvas); if(tok !== Ass[chave] || !atual) return;
+  c.id = canvas.slice(1); atual.replaceWith(c);
+}
+
+/* passo 2: preencher */
+function assP1(){
+  const temSig = E.assinaturas.length > 0;
+  $("#as-passo").innerHTML = `<div class="cartao-cfg"><h4>Preencher o documento</h4><p>Inclua assinaturas e textos. Arraste cada item para o lugar certo e toque nele para editar.</p>
+    ${temSig ? "" : `<div class="as-aviso"><span><b>Você ainda não tem assinaturas salvas.</b> Crie uma em Minhas assinaturas.</span><button class="bt sec pq" id="as-ir">Criar assinatura</button></div>`}
+    <div class="acoes" style="margin:0 0 10px"><button class="bt sec pq" id="as-add-sig" ${temSig ? "" : "disabled"}>+ Assinatura</button><button class="bt sec pq" id="as-add-txt">+ Texto</button></div>
+    <div class="as-nav ${Ass.total > 1 ? "" : "hidden"}"><button class="ib" id="as-ant" aria-label="Página anterior">${ico("left")}</button><span id="as-pg"></span><button class="ib" id="as-seg" aria-label="Próxima página">${ico("right")}</button></div>
+    <div class="as-stage" id="as-stage"><canvas id="as-canvas"></canvas><div class="as-layer" id="as-layer"></div></div>
+    <div class="as-props" id="as-props"></div>
+    <div class="acoes" style="margin-top:14px"><button class="bt leve" id="as-volta">← Voltar</button><span class="esp"></span><button class="bt pri" id="as-conf" ${Ass.itens.length ? "" : "disabled"}>Confirmar</button></div></div>`;
+  const ir = $("#as-ir");
+  if(ir) ir.onclick = () => { Ass.aba = "assinaturas"; Ass.criando = true; assLimparForm(); telaAssinador(); $("#as-form").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  $("#as-add-sig").onclick = () => assAdd("assinatura");
+  $("#as-add-txt").onclick = () => assAdd("texto");
+  $("#as-ant").onclick = () => assPagina(-1);
+  $("#as-seg").onclick = () => assPagina(1);
+  $("#as-volta").onclick = () => { Ass.passo = 0; assDocumento(); window.scrollTo(0, 0); };
+  $("#as-conf").onclick = assConfirmar;
+  assLigarArraste();
+  assPagina(0);
+}
+function assPagina(d){
+  Ass.pagina = assLimitar(Ass.pagina + d, 1, Ass.total);
+  const it = Ass.itens.find(i => i.id === Ass.sel); if(it && it.pag !== Ass.pagina) Ass.sel = null;
+  $("#as-pg").textContent = `Página ${Ass.pagina} de ${Ass.total}`;
+  $("#as-ant").disabled = Ass.pagina <= 1; $("#as-seg").disabled = Ass.pagina >= Ass.total;
+  assPintar(Ass.pdf, Ass.pagina, "#as-stage", "#as-canvas", "tok");
+  assCamada(); assProps();
+}
+function assAdd(tipo){
+  const n = Ass.itens.filter(i => i.pag === Ass.pagina).length;
+  const it = { id: Ass.seq++, pag: Ass.pagina, tipo, x: 52 - (n % 4) * 4, y: 70 - (n % 5) * 8, w: 30, fs: 2.6, valor: "Digite aqui", carimbo: true, sigId: null };
+  if(tipo === "assinatura"){ if(!E.assinaturas.length) return; it.sigId = assOrdenadas()[0].id; }
+  else { it.x = 10; it.y = 10 + (n % 6) * 6; }
+  Ass.itens.push(it); Ass.sel = it.id;
+  assCamada(); assProps(); assAtualizarConf();
+}
+function assAtualizarConf(){ const b = $("#as-conf"); if(b) b.disabled = !Ass.itens.length; }
+function assCamada(){
+  const camada = $("#as-layer"); if(!camada) return;
+  camada.innerHTML = "";
+  Ass.itens.filter(i => i.pag === Ass.pagina).forEach(it => {
+    const el = document.createElement("div");
+    el.className = "as-item " + (it.tipo === "assinatura" ? "sig" : "txt") + (it.id === Ass.sel ? " sel" : "");
+    el.dataset.id = it.id; el.style.left = it.x + "%"; el.style.top = it.y + "%";
+    if(it.tipo === "assinatura"){
+      const s = assPorId(it.sigId); if(!s) return;
+      el.style.width = it.w + "%";
+      const img = document.createElement("img"); img.alt = s.nome; img.src = s.png; el.appendChild(img);
+      if(it.carimbo){ const st = document.createElement("div"); st.className = "as-carimbo"; st.textContent = assCarimbo(new Date()); el.appendChild(st); }
+    } else {
+      el.style.fontSize = it.fs + "cqw"; el.textContent = it.valor || " ";
+    }
+    camada.appendChild(el);
+  });
+}
+function assMarcar(){ document.querySelectorAll("#as-layer .as-item").forEach(el => el.classList.toggle("sel", +el.dataset.id === Ass.sel)); }
+function assLigarArraste(){
+  const camada = $("#as-layer"); let arr = null;
+  camada.addEventListener("pointerdown", e => {
+    const el = e.target.closest(".as-item");
+    if(!el){ if(Ass.sel !== null){ Ass.sel = null; assMarcar(); assProps(); } return; }
+    const id = +el.dataset.id, it = Ass.itens.find(i => i.id === id);
+    Ass.sel = id; assMarcar(); assProps();
+    arr = { id, sx: e.clientX, sy: e.clientY, ox: it.x, oy: it.y };
+    el.setPointerCapture(e.pointerId);
+  });
+  camada.addEventListener("pointermove", e => {
+    if(!arr) return;
+    const it = Ass.itens.find(i => i.id === arr.id), el = camada.querySelector(`[data-id="${arr.id}"]`);
+    const r = $("#as-stage").getBoundingClientRect();
+    const wp = el.offsetWidth / r.width * 100, hp = el.offsetHeight / r.height * 100;
+    it.x = assLimitar(arr.ox + (e.clientX - arr.sx) / r.width * 100, 0, 100 - wp);
+    it.y = assLimitar(arr.oy + (e.clientY - arr.sy) / r.height * 100, 0, 100 - hp);
+    el.style.left = it.x + "%"; el.style.top = it.y + "%";
+  });
+  const fim = () => { arr = null; };
+  camada.addEventListener("pointerup", fim); camada.addEventListener("pointercancel", fim);
+}
+function assProps(){
+  const box = $("#as-props"); if(!box) return;
+  const it = Ass.itens.find(i => i.id === Ass.sel && i.pag === Ass.pagina);
+  if(!it){ box.innerHTML = `<p class="as-dica">Toque em um item do documento para editar. Use os botões acima para incluir assinatura ou texto.</p>`; return; }
+  const remover = `<div class="acoes" style="margin-top:10px"><button class="bt sec pq" id="as-rem">Remover item</button></div>`;
+  if(it.tipo === "assinatura"){
+    box.innerHTML = `<div class="as-tit">Assinatura</div>
+      <div class="campo"><label for="as-psig">Qual assinatura</label><select id="as-psig">${assOrdenadas().map(s => `<option value="${s.id}">${esc(s.nome)}</option>`).join("")}</select></div>
+      <div class="as-range"><label for="as-pw">Tamanho: <b id="as-pv">${it.w}</b>%</label><input type="range" id="as-pw" min="8" max="60" value="${it.w}"></div>
+      <label class="as-check"><input type="checkbox" id="as-pc" ${it.carimbo ? "checked" : ""}> Carimbo de data e hora</label>` + remover;
+    $("#as-psig").value = it.sigId;
+    $("#as-psig").onchange = e => { it.sigId = e.target.value; assCamada(); };
+    $("#as-pw").oninput = e => {
+      it.w = +e.target.value; $("#as-pv").textContent = it.w; it.x = assLimitar(it.x, 0, 100 - it.w);
+      const el = document.querySelector(`#as-layer [data-id="${it.id}"]`); if(el){ el.style.width = it.w + "%"; el.style.left = it.x + "%"; }
+    };
+    $("#as-pc").onchange = e => { it.carimbo = e.target.checked; assCamada(); };
+  } else {
+    box.innerHTML = `<div class="as-tit">Texto</div>
+      <div class="campo"><label for="as-ptxt">Conteúdo</label><textarea id="as-ptxt" rows="2"></textarea></div>
+      <div class="as-range"><label for="as-pf">Tamanho: <b id="as-pv">${it.fs.toFixed(1)}</b></label><input type="range" id="as-pf" min="1.2" max="6" step="0.1" value="${it.fs}"></div>` + remover;
+    $("#as-ptxt").value = it.valor;
+    $("#as-ptxt").oninput = e => { it.valor = e.target.value; assCamada(); };
+    $("#as-pf").oninput = e => { it.fs = +e.target.value; $("#as-pv").textContent = it.fs.toFixed(1); assCamada(); };
+  }
+  $("#as-rem").onclick = () => { Ass.itens = Ass.itens.filter(i => i.id !== it.id); Ass.sel = null; assCamada(); assProps(); assAtualizarConf(); };
+}
+
+/* confirmar: grava os itens no PDF original (vetorial, sem perder qualidade) */
+async function assGerar(){
+  await assGarantirPdfLib();
+  const { PDFDocument, StandardFonts, rgb } = PDFLib;
+  const pdf = await PDFDocument.load(Ass.bytes);
+  const fonte = await pdf.embedFont(StandardFonts.Helvetica);
+  const aceitos = new Set(fonte.getCharacterSet());
+  const seguro = t => [...String(t)].map(c => aceitos.has(c.codePointAt(0)) ? c : "?").join("");
+  const paginas = pdf.getPages(), imgs = {}, cor = rgb(0.07, 0.07, 0.07), agoraD = new Date();
+  for(const it of Ass.itens){
+    const pg = paginas[it.pag - 1];
+    if(pg.getRotation().angle % 360){ const er = new Error("rotacao"); er.assMsg = "Há itens numa página girada, que o Assinador ainda não suporta."; throw er; }
+    const box = pg.getCropBox ? pg.getCropBox() : pg.getMediaBox();
+    const PW = box.width, PH = box.height;
+    if(it.tipo === "assinatura"){
+      const s = assPorId(it.sigId); if(!s) continue;
+      if(!imgs[s.id]) imgs[s.id] = await pdf.embedPng(Uint8Array.from(atob(s.png.split(",")[1]), c => c.charCodeAt(0)));
+      const img = imgs[s.id], sw = PW * it.w / 100, sh = sw * img.height / img.width, topo = PH * it.y / 100;
+      pg.drawImage(img, { x: box.x + PW * it.x / 100, y: box.y + PH - topo - sh, width: sw, height: sh });
+      if(it.carimbo){
+        const fs = sw * 0.045, base = topo + sh + sw * 0.01 + ASS_BASE * fs;
+        pg.drawText(seguro(assCarimbo(agoraD)), { x: box.x + PW * it.x / 100, y: box.y + PH - base, size: fs, font: fonte, color: cor });
+      }
+    } else {
+      const fs = PW * it.fs / 100;
+      String(it.valor).split("\n").forEach((ln, i) => {
+        if(!ln.trim()) return;
+        const base = PH * it.y / 100 + ASS_BASE * fs + i * 1.2 * fs;
+        pg.drawText(seguro(ln), { x: box.x + PW * it.x / 100, y: box.y + PH - base, size: fs, font: fonte, color: cor });
+      });
+    }
+  }
+  return await pdf.save();
+}
+async function assConfirmar(){
+  const btn = $("#as-conf"); if(btn){ btn.disabled = true; btn.textContent = "Gerando…"; }
+  try{
+    await assGarantirPdfJs();
+    const bytes = await assGerar();
+    if(Ass.finalDoc){ try{ Ass.finalDoc.destroy(); }catch(e){} }
+    Ass.finalDoc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+    Ass.final = bytes; Ass.paginaFinal = Ass.pagina; Ass.passo = 2;
+    if(assNaTela()){ assDocumento(); window.scrollTo(0, 0); }
+  }catch(e){
+    console.error(e); aviso(e && e.assMsg || "Não consegui gerar o PDF.");
+    const b = $("#as-conf"); if(b){ b.disabled = false; b.textContent = "Confirmar"; }
+  }
+}
+
+/* passo 3: resultado e exportar */
+function assP2(){
+  $("#as-passo").innerHTML = `<div class="cartao-cfg"><h4>Documento pronto</h4>
+    <div class="as-nav ${Ass.total > 1 ? "" : "hidden"}"><button class="ib" id="as-ant" aria-label="Página anterior">${ico("left")}</button><span id="as-pg"></span><button class="ib" id="as-seg" aria-label="Próxima página">${ico("right")}</button></div>
+    <div class="as-stage" id="as-stage-f"><canvas id="as-canvas-f"></canvas></div>
+    <div class="acoes" style="margin-top:14px"><button class="bt pri" id="as-exp">${ico("download", 1)}Exportar PDF</button><button class="bt sec" id="as-ajustar">Ajustar</button><button class="bt leve" id="as-novo">Novo documento</button></div></div>`;
+  const pintar = d => {
+    Ass.paginaFinal = assLimitar(Ass.paginaFinal + d, 1, Ass.total);
+    $("#as-pg").textContent = `Página ${Ass.paginaFinal} de ${Ass.total}`;
+    $("#as-ant").disabled = Ass.paginaFinal <= 1; $("#as-seg").disabled = Ass.paginaFinal >= Ass.total;
+    assPintar(Ass.finalDoc, Ass.paginaFinal, "#as-stage-f", "#as-canvas-f", "tokF");
+  };
+  $("#as-ant").onclick = () => pintar(-1); $("#as-seg").onclick = () => pintar(1);
+  $("#as-exp").onclick = assExportar;
+  $("#as-ajustar").onclick = () => { Ass.passo = 1; assDocumento(); window.scrollTo(0, 0); };
+  $("#as-novo").onclick = () => {
+    if(Ass.pdf){ try{ Ass.pdf.destroy(); }catch(e){} }
+    if(Ass.finalDoc){ try{ Ass.finalDoc.destroy(); }catch(e){} }
+    Object.assign(Ass, { bytes: null, pdf: null, nomeArq: "", total: 0, pagina: 1, itens: [], sel: null, final: null, finalDoc: null, passo: 0 });
+    assDocumento(); window.scrollTo(0, 0);
+  };
+  pintar(0);
+}
+async function assExportar(){
+  const nome = (Ass.nomeArq.replace(/\.pdf$/i, "") || "documento") + " assinado.pdf";
+  const blob = new Blob([Ass.final], { type: "application/pdf" });
+  if(Store.id === "claude"){
+    if(!Store.downloads){ aviso("Exportar não está disponível nesta visualização."); return; }
+    try{ await Store.downloads.save({ filename: nome, data: blob }); }
+    catch(e){ if(!(e && /declin|cancel|reject/i.test(e.code || e.message || ""))) aviso("Não consegui exportar o PDF."); }
+    return;
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* =====================================================================
+   13. INICIALIZAÇÃO
    ===================================================================== */
 preencherIcones();
 Instalar.registrar();
@@ -2194,6 +2661,7 @@ window.addEventListener("hashchange", irPara);
   catch(e){ console.error(e); main.innerHTML = `<div class="carregando"><div>Não consegui abrir sua caixa agora.<br><small style="display:block;max-width:440px;margin:8px auto 0;font-size:12px">${esc(explicarErro(e))}</small><button class="bt sec" style="margin-top:12px" onclick="location.reload()">Tentar de novo</button></div></div>`; return; }
   E.colunas = docs.filter(d => d.tipo === "coluna");
   E.itens = docs.filter(d => d.tipo === "item");
+  E.assinaturas = docs.filter(d => d.tipo === "assinatura");
   E.meta = docs.find(d => d.tipo === "meta") || null;
   if(!E.meta){
     const nova = !E.colunas.length && !E.itens.length;
