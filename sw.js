@@ -4,16 +4,16 @@
    - Supabase (dados, login e arquivos) nunca passa pelo cache.
    - Recebe os avisos de ideias paradas (push) e abre a página "Paradas" ao tocar.
    Ao mudar a lista abaixo, aumente a VERSAO. */
-const VERSAO = "caixa-v4";
+const VERSAO = "caixa-v5";
 const ARQUIVOS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icones/icone-192.png",
-  "./icones/icone-512.png",
-  "./icones/icone-maskable-512.png",
-  "./icones/apple-touch-icon.png",
-  "./icones/favicon-32.png"
+  "./icones/icone-neutro-192.png",
+  "./icones/icone-neutro-512.png",
+  "./icones/icone-neutro-maskable-512.png",
+  "./icones/apple-touch-icon-neutro.png",
+  "./icones/favicon-neutro-32.png"
 ];
 
 self.addEventListener("install", e => {
@@ -60,8 +60,8 @@ self.addEventListener("push", e => {
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { corpo: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.titulo || "Caixa Pessoal", {
     body: d.corpo || "Você tem ideias paradas na Caixa.",
-    icon: "icones/icone-192.png",
-    badge: "icones/favicon-32.png",
+    icon: "icones/icone-neutro-192.png",
+    badge: "icones/favicon-neutro-32.png",
     tag: d.tag || "caixa-paradas",
     renotify: true,
     data: { url: d.url || "./#paradas" }

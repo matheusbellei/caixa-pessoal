@@ -18,11 +18,12 @@ Caixa de entrada pessoal para links, documentos, ideias, prints e tarefas, organ
 - **Assinador** (menu): guarde suas assinaturas (foto com fundo removido no próprio aparelho) e assine ou preencha PDFs com assinatura, texto e carimbo de data e hora; exporta um PDF novo. As assinaturas ficam salvas junto com as colunas (tabela `caixa_colunas`, `tipo: "assinatura"`), sem SQL novo
 - **Temas** (Configurações → Aparência, por aparelho): **Caixa** de papelão (3 tons), **Baú** pirata (4 cores e 4 metais), **Cofre** (6 esmaltes e 4 metais) e **Clássico** (o café de antes), todos com claro, escuro ou automático. Cada tema tem uma abertura animada, que aparece uma vez por sessão e pode ser pulada com um toque ou desligada. Ela é só visual: não pede senha nem protege os dados
 - Nos temas, um clique no título da coluna abre só ela, na largura toda (computador); no celular, troca-se de coluna pelas abas (Baú), girando o segredo (Cofre) ou abrindo um divisor (Caixa)
+- Ícone do app neutro (tampa e fecho), igual em todos os temas; o ícone da aba do navegador acompanha tema, cor e metal
 - App instalável (PWA) e backup em JSON (colunas, itens, assinaturas e ajustes)
 
 ## Atualização de 31 de dezembro de 2026 (temas)
 
-Só arquivos: publique `index.html`, `sw.js` e `README.md`. Não há SQL novo. O app passa a abrir no tema **Caixa**; para voltar ao visual anterior, escolha **Clássico** em Configurações → Aparência.
+Só arquivos: publique `index.html`, `sw.js`, `manifest.json`, `README.md` e a pasta `icones/`. Não há SQL novo. O app passa a abrir no tema **Caixa**; para voltar ao visual anterior, escolha **Clássico** em Configurações → Aparência.
 
 ## Atualização de novembro de 2026 (v2)
 

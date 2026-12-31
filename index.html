@@ -22,8 +22,8 @@
 </script>
 <meta name="description" content="Guarde links, documentos, ideias e prints organizados em colunas.">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icones/favicon-32.png">
-<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="icon" id="icone-aba" type="image/png" href="icones/favicon-neutro-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon-neutro.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Caixa">
@@ -3668,8 +3668,20 @@ const Visual = {
     else { r.classList.add("tem", "v-" + v); r.dataset.cor = this.opcao(v, "cor"); r.dataset.metal = this.opcao(v, "metal"); }
     this.cabecalho(); this.decorar(); this.corDaBarra();
   },
+  /* Ícone da aba do navegador: acompanha tema, cor e metal. O do app instalado é fixo (manifest.json): o celular não troca sozinho */
+  iconeAba(){
+    const l = $("#icone-aba"), t = this.tema; if(!l) return;
+    const s = getComputedStyle(document.documentElement), v = n => s.getPropertyValue("--" + n).trim();
+    const d = { bau: () => `<path d="M3 14V11C3 6 7 4 16 4S29 6 29 11V14Z" fill="${v("wd3")}"/><path d="M3 14H29V28H3Z" fill="${v("wd")}"/><path d="M8 5V28M24 5V28" stroke="${v("mt")}" stroke-width="3.6"/><path d="M3 14V11C3 6 7 4 16 4S29 6 29 11V14ZM3 14H29V28H3Z" fill="none" stroke="${v("mt")}" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 11.500H20V18a4 4 0 0 1-8 0Z" fill="${v("mt3")}" stroke="${v("mt2")}" stroke-width="1.300"/><path d="M16 14.500V18" stroke="${v("on")}" stroke-width="2.600" stroke-linecap="round"/>`,
+      cofre: () => `<rect x="2.500" y="2.500" width="27" height="27" rx="4" fill="${v("en")}" stroke="${v("en2")}" stroke-width="2.600"/><circle cx="16" cy="16" r="9.500" fill="${v("mt")}" stroke="${v("mt2")}" stroke-width="1.800"/><circle cx="16" cy="16" r="3.600" fill="${v("mt3")}" stroke="${v("mt2")}" stroke-width="1.400"/><path d="M16 7.500V11" stroke="${v("ac")}" stroke-width="2.800" stroke-linecap="round"/>`,
+      caixa: () => `<path d="M16 3.500L30 9.500L16 15.500L2 9.500Z" fill="${v("kr3")}"/><path d="M2 9.500L16 15.500V29.500L2 23Z" fill="${v("kr")}"/><path d="M30 9.500L16 15.500V29.500L30 23Z" fill="${v("kr2")}"/><path d="M8 6.900L11.500 5.400L25.500 11.400V16.500L22 18V12.900Z" fill="${v("fita")}"/>` }[t];
+    const h = d ? "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${d()}</svg>`) : l.dataset.neutro || (l.dataset.neutro = l.getAttribute("href"));
+    if(!l.dataset.neutro) l.dataset.neutro = l.getAttribute("href");
+    if(l.getAttribute("href") !== h){ l.type = d ? "image/svg+xml" : "image/png"; l.href = h; }
+  },
   /* Cor da barra de status do celular, igual ao alto da tela */
   corDaBarra(){
+    this.iconeAba();
     const m = document.querySelector('meta[name="theme-color"]'), r = document.documentElement; if(!m) return;
     const v = n => getComputedStyle(r).getPropertyValue(n).trim();
     m.content = !this.tema ? (r.dataset.tema === "escuro" ? "#17100B" : "#F5EBDD") : v(Tampa.fechada ? { bau: "--sky", cofre: "--en2", caixa: "--chao" }[this.tema] : "--barra-cor");
