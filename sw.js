@@ -4,7 +4,7 @@
    - Supabase (dados, login e arquivos) nunca passa pelo cache.
    - Recebe os avisos de ideias paradas (push) e abre a página "Paradas" ao tocar.
    Ao mudar a lista abaixo, aumente a VERSAO. */
-const VERSAO = "caixa-v3";
+const VERSAO = "caixa-v4";
 const ARQUIVOS = [
   "./",
   "./index.html",

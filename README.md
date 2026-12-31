@@ -16,7 +16,13 @@ Caixa de entrada pessoal para links, documentos, ideias, prints e tarefas, organ
 - Edições feitas em dois aparelhos se juntam campo a campo; se os dois mudarem o mesmo campo, vale a última gravação
 - Itens sensíveis (borrados até tocar; é só visual, não guarde senhas), modo escuro "café torrado", atalhos de teclado (`?` mostra a lista)
 - **Assinador** (menu): guarde suas assinaturas (foto com fundo removido no próprio aparelho) e assine ou preencha PDFs com assinatura, texto e carimbo de data e hora; exporta um PDF novo. As assinaturas ficam salvas junto com as colunas (tabela `caixa_colunas`, `tipo: "assinatura"`), sem SQL novo
+- **Temas** (Configurações → Aparência, por aparelho): **Caixa** de papelão (3 tons), **Baú** pirata (4 cores e 4 metais), **Cofre** (6 esmaltes e 4 metais) e **Clássico** (o café de antes), todos com claro, escuro ou automático. Cada tema tem uma abertura animada, que aparece uma vez por sessão e pode ser pulada com um toque ou desligada. Ela é só visual: não pede senha nem protege os dados
+- Nos temas, um clique no título da coluna abre só ela, na largura toda (computador); no celular, troca-se de coluna pelas abas (Baú), girando o segredo (Cofre) ou abrindo um divisor (Caixa)
 - App instalável (PWA) e backup em JSON (colunas, itens, assinaturas e ajustes)
+
+## Atualização de 31 de dezembro de 2026 (temas)
+
+Só arquivos: publique `index.html`, `sw.js` e `README.md`. Não há SQL novo. O app passa a abrir no tema **Caixa**; para voltar ao visual anterior, escolha **Clássico** em Configurações → Aparência.
 
 ## Atualização de novembro de 2026 (v2)
 
@@ -65,6 +71,6 @@ No iPhone, os avisos só funcionam com o app instalado pela tela de início (iOS
 
 ## Mapa do `index.html`
 
-1 Estilos · 2 Estrutura · 3 Configuração · 4 Armazenamento (Claude, Supabase, navegador) · 5 Modelo e regras · 6 Telas · 7 Instalação · 8 Tema e atalhos · 9 Leitura de texto · 10 Agenda · 11 Avisos · 12 Assinador · 13 Inicialização
+1 Estilos (1.1 base e Clássico, 1.2 temas) · 2 Estrutura · 3 Configuração · 4 Armazenamento (Claude, Supabase, navegador) · 5 Modelo e regras · 6 Telas · 7 Instalação · 8 Aparência (temas, tampa, motor das cenas) e atalhos · 9 Leitura de texto · 10 Agenda · 11 Avisos · 12 Assinador · 13 Inicialização
 
 Os dados de cada item e coluna ficam em JSON (coluna `dados`) nas tabelas `caixa_itens` e `caixa_colunas`. Os ajustes que valem em todos os aparelhos (como os dias para "parada") ficam num documento `tipo: "meta"` em `caixa_colunas`.

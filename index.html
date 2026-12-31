@@ -6,10 +6,19 @@
 <title>Caixa Pessoal</title>
 <meta name="theme-color" content="#F5EBDD">
 <script>
-/* Aplica o tema antes de desenhar, para não piscar claro no modo escuro */
-(function(){ try{ var t = localStorage.getItem("caixa-tema") || "auto";
-  var e = t === "escuro" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.dataset.tema = e ? "escuro" : "claro"; }catch(x){} })();
+/* Aplica o tema antes de desenhar, para não piscar outra cor. As opções são as de TEMAS_APP, na seção 8.1 */
+(function(){ try{
+  var r = document.documentElement, l = function(k){ return localStorage.getItem(k); }, t = l("caixa-tema") || "auto", h = location.hash.replace("#", "");
+  r.dataset.tema = t === "escuro" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches) ? "escuro" : "claro";
+  r.classList.add("r-" + (/^(assinador|paradas|arquivados|lixeira|colunas|ajustes)$/.test(h) ? h : "caixa"));
+  var v = l("caixa-visual"); if(!/^(caixa|bau|cofre|classico)$/.test(v || "")) v = "caixa";
+  if(v !== "classico"){
+    r.classList.add("tem", "v-" + v);
+    r.dataset.cor = l("caixa-cor-" + v) || { caixa: "papelao", bau: "rum", cofre: "menta" }[v];
+    r.dataset.metal = l("caixa-metal-" + v) || { caixa: "", bau: "ouro", cofre: "cromo" }[v];
+    if(l("caixa-tampa") !== "0" && !sessionStorage.getItem("caixa-aberta") && r.classList.contains("r-caixa")) r.dataset.tampa = "1";
+  }
+}catch(x){} })();
 </script>
 <meta name="description" content="Guarde links, documentos, ideias e prints organizados em colunas.">
 <link rel="manifest" href="manifest.json">
@@ -21,11 +30,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800&family=Caveat+Brush&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Pirata+One&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
-   1. ESTILOS — paleta café (mesma do Controle de Finanças)
+   1. ESTILOS
+   1.1 Base e tema Clássico: paleta café (mesma do Controle de Finanças)
    ===================================================================== */
+:root{--sat:env(safe-area-inset-top,0px)}
 :root{
   --espresso:#3B2416; --mocha:#6F4E37; --caramelo:#C68B59; --latte:#E8D3B9;
   --creme:#F5EBDD; --espuma:#FBF6EF; --oliva:#5B7A3A; --terracota:#B5543A;
@@ -159,7 +170,7 @@ main{padding:0 14px 40px;max-width:100%}
 .cartao .nota{font-size:13px;color:var(--texto-2);margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
 .cartao .thumb{margin:-10px -12px 8px;border-radius:12px 12px 0 0;overflow:hidden;background:var(--latte);aspect-ratio:16/10;display:grid;place-items:center}
 .cartao .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.cartao .thumb:has(+ .rodape-c:empty){margin-bottom:-10px;border-radius:12px}
+.cartao .c-corpo:has(+ .rodape-c:empty)>.thumb:last-child{margin-bottom:-10px;border-radius:12px}
 .cartao .thumb.g2,.cartao .thumb.g3,.cartao .thumb.g4{display:grid;gap:2px;place-items:stretch;background:var(--espuma);grid-template-rows:1fr}
 .cartao .thumb.g2{grid-template-columns:1fr 1fr}
 .cartao .thumb.g3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}
@@ -439,6 +450,647 @@ kbd{font-family:inherit;font-size:12px;font-weight:700;background:var(--creme);b
   .aviso-cap button,.toast button,.barra-sel button{min-height:44px}
 }
 .ib:focus-visible,.bt:focus-visible,.chip:focus-visible,.cartao:focus-visible,.linha-p:focus-visible,.menu a:focus-visible,button:focus-visible{outline:2px solid var(--aro);outline-offset:2px}
+/* =====================================================================
+   1.2 TEMAS — Caixa de papelão, Baú pirata e Cofre
+   O <html> recebe: .tem (há tema) + .v-caixa | .v-bau | .v-cofre, .r-<página>,
+   data-cor, data-metal e data-tema (claro | escuro). No Clássico nada daqui vale.
+   Cada tema define as cores do cenário e, com elas, os nomes que o resto do app já usa.
+   ===================================================================== */
+.cap-in,.cap-papel{display:contents}
+.dec:empty,.porta:empty,#nav-col:empty,#bt-tampa{display:none}
+.menu .nota-m{display:none}
+
+/* 1.2.1 Caixa de papelão */
+html.v-caixa{
+  --kr:#DDBE97;--kr2:#C6A177;--kr3:#EDD9BC;--dentro:#B08A62;--chao:#F6EDDF;--pap:#FDF9F3;--mi:#EFDFC8;--mi2:#A68660;
+  --ink:#3B2416;--ink2:#6B5040;--forte:#3B2416;--sf:#FBF6EF;--fita:#B98A5A;
+  --espresso:var(--forte);--mocha:#6B4A2E;--caramelo:var(--fita);--latte:var(--mi);--creme:var(--chao);--espuma:var(--pap);
+  --oliva:#5B7A3A;--terracota:#B5432B;--texto:var(--ink);--texto-2:var(--ink2);--borda:var(--mi);--borda-campo:var(--mi2);
+  --aro:#8A5A2B;--sobre-cor:#fff;--acao-toast:#E8BE8F;--sombra:0 2px 0 rgba(59,36,22,.1);--campo:#fff;
+  --veu:rgba(20,12,6,.6);--veu-menu:rgba(20,12,6,.5);--hover-sec:var(--kr3);--hover-perigo:#F6E1D9;--img-fundo:var(--mi);--placeholder:#75593F;
+  --barra-cor:var(--kr);--no:#FFF8EC;--risca:var(--kr2);--alvo:rgba(255,248,236,.18);--raio:6px;--raio-p:5px;color-scheme:light;
+}
+html.v-caixa[data-cor=areia]{--kr:#DFD0B2;--kr2:#C6B48F;--kr3:#EEE3CB;--dentro:#AF9D79;--chao:#F6F1E4;--pap:#FDFBF6;--mi:#ECE3CF;--mi2:#94835F}
+html.v-caixa[data-cor=palha]{--kr:#E6D3A0;--kr2:#CDB87D;--kr3:#F3E6C3;--dentro:#B6A06A;--chao:#F9F3DF;--pap:#FEFCF5;--mi:#F1E6C6;--mi2:#96824D}
+html.v-caixa[data-tema=escuro]{
+  --kr:#7A5C3A;--kr2:#5E452A;--kr3:#8A6A45;--dentro:#2E2013;--chao:#1F150C;--pap:#35271A;--mi:#533D28;--mi2:#B9966C;
+  --ink:#F1E4D3;--ink2:#CDB9A5;--forte:#F1E4D3;--sf:#17100B;
+  --mocha:#E0BE93;--caramelo:#D9A066;--oliva:#9DBB72;--terracota:#F08A6E;--aro:#E0B07C;--sobre-cor:#17100B;--acao-toast:#7A4A20;
+  --sombra:0 2px 0 rgba(0,0,0,.25);--campo:var(--chao);--veu:rgba(0,0,0,.66);--veu-menu:rgba(0,0,0,.55);--hover-sec:#6A5034;--hover-perigo:#4A241A;--placeholder:#CDB9A5;color-scheme:dark;
+}
+html.v-caixa[data-cor=areia][data-tema=escuro]{--kr:#836C50;--kr2:#66523B;--kr3:#927A5D;--dentro:#30261B;--chao:#201811;--pap:#382D22;--mi:#594835;--mi2:#C0A888}
+html.v-caixa[data-cor=palha][data-tema=escuro]{--kr:#866530;--kr2:#674C22;--kr3:#94723A;--dentro:#31240F;--chao:#211808;--pap:#3A2C15;--mi:#5B4522;--mi2:#C9A85F}
+
+/* 1.2.2 Baú pirata */
+html.v-bau{
+  --wd:#7A4422;--wd2:#45230F;--wd3:#99592C;--vel:#5E1420;--vel2:#380A12;--sky:#173842;--hor:#E08A3C;--mar:#0E262E;--hz:1;
+  --mt:#E0A93B;--mt2:#85560F;--mt3:#FCE59B;--on:#241304;--cl:#F8EACB;
+  --pg:#F1DFB5;--pg2:#D9BE85;--tx:#33200F;--tx2:#664426;--mi:#DCC08A;--mi2:#7A5630;--lua:#FFF1C9;
+  --espresso:var(--tx);--mocha:#6B4218;--caramelo:#A8701A;--latte:var(--mi);--creme:#E8D2A0;--espuma:var(--pg);
+  --oliva:#4F6B2C;--terracota:#A3211B;--texto:var(--tx);--texto-2:var(--tx2);--borda:var(--pg2);--borda-campo:#8F6F3E;
+  --aro:#7A4A12;--sobre-cor:#FFF6DC;--acao-toast:#F0C45A;--sombra:0 2px 0 rgba(51,32,15,.16);--campo:#FBF0D3;
+  --veu:rgba(5,3,2,.64);--veu-menu:rgba(5,3,2,.55);--hover-sec:#CFAE70;--hover-perigo:#EBC3A2;--img-fundo:var(--mi);--placeholder:#6B4A2A;
+  --barra-cor:var(--wd);--no:var(--cl);--risca:var(--mt2);--alvo:rgba(252,229,155,.16);--raio:5px;--raio-p:4px;color-scheme:light;
+}
+html.v-bau[data-cor=caribe]{--wd:#94693F;--wd2:#573817;--wd3:#B5865A;--vel:#0C595D;--vel2:#05363A;--sky:#0F7480;--hor:#F0D08C;--mar:#07505A}
+html.v-bau[data-cor=nevoa]{--wd:#59655F;--wd2:#2E3835;--wd3:#7B8982;--vel:#28404C;--vel2:#14252E;--sky:#22333C;--hor:#9DBDB6;--mar:#14222A}
+html.v-bau[data-cor=bandeira]{--wd:#432A25;--wd2:#1F1110;--wd3:#62403A;--vel:#94191E;--vel2:#560B0F;--sky:#32100F;--hor:#D9562F;--mar:#1C0808}
+html.v-bau[data-metal=prata]{--mt:#B9C0C4;--mt2:#59636A;--mt3:#F4F7F8}
+html.v-bau[data-metal=cobre]{--mt:#D0834F;--mt2:#73391A;--mt3:#F6C09A}
+html.v-bau[data-metal=ferro]{--mt:#8F9497;--mt2:#3A3E41;--mt3:#C9CED0}
+html.v-bau[data-tema=escuro]{
+  --pg:#2B1C12;--pg2:#4A3422;--tx:#F3E2BD;--tx2:#CDB48A;--mi:#432D1C;--mi2:#B08C5C;--lua:#E9F0EA;--sky:#0B1217;--mar:#06090C;--hz:.28;
+  --mocha:#E0B878;--caramelo:#D9A54A;--creme:#1D120A;--oliva:#9DBB72;--terracota:#F08A70;--borda-campo:#8A6A45;--aro:#E0B45E;--sobre-cor:#1D120A;--acao-toast:#7A4A12;
+  --sombra:0 2px 0 rgba(0,0,0,.3);--campo:#1D120A;--veu:rgba(0,0,0,.68);--veu-menu:rgba(0,0,0,.6);--hover-sec:#573D27;--hover-perigo:#4A1D14;--placeholder:#CDB48A;color-scheme:dark;
+}
+
+/* 1.2.3 Cofre */
+html.v-cofre{
+  --en:#9CC4B2;--en2:#6B9986;--en3:#C6E1D5;--ink:#12332A;--ac:#B8321C;--acf:#B8321C;--vao:#1C3B32;
+  --mt:#C9CED1;--mt2:#737C82;--mt3:#FFFFFF;--on:#1B1D1E;--cl:#FBF8EC;
+  --lab:#FBF8EC;--lt:#1E2322;--lt2:#54605C;--mi:#DDE3DC;--mi2:#6B7973;
+  --espresso:var(--lt);--mocha:#3C4A45;--caramelo:var(--acf);--latte:var(--mi);--creme:#EDEFE6;--espuma:var(--lab);
+  --oliva:#3F7A45;--terracota:#B2301C;--texto:var(--lt);--texto-2:var(--lt2);--borda:#CBD3CB;--borda-campo:var(--mi2);
+  --aro:#2C5A4C;--sobre-cor:#fff;--acao-toast:#F2C25C;--sombra:0 2px 0 rgba(0,0,0,.12);--campo:#fff;
+  --veu:rgba(0,0,0,.64);--veu-menu:rgba(0,0,0,.55);--hover-sec:#C9D2CA;--hover-perigo:#F6DCD4;--img-fundo:var(--mi);--placeholder:#5D6965;
+  --barra-cor:var(--en);--no:var(--cl);--risca:var(--en2);--alvo:rgba(255,255,255,.12);--raio:5px;--raio-p:4px;color-scheme:light;
+}
+html.v-cofre[data-cor=cobalto]{--en:#1F4FA3;--en2:#123270;--en3:#4C7ACB;--ink:#F3F0E2;--ac:#F2B632;--acf:#1F4FA3;--vao:#0A1D42}
+html.v-cofre[data-cor=sinal]{--en:#B92E1B;--en2:#7E1B0E;--en3:#DD604B;--ink:#FFF1E0;--ac:#F4C95D;--acf:#B92E1B;--vao:#430C05}
+html.v-cofre[data-cor=marfim]{--en:#E6D9B8;--en2:#B8A77D;--en3:#F8F1DC;--ink:#2B2A22;--ac:#1E6B5C;--acf:#1E6B5C;--vao:#4A4128}
+html.v-cofre[data-cor=ferro]{--en:#2A2B2D;--en2:#151617;--en3:#4A4C50;--ink:#F1EFE4;--ac:#E8A33D;--acf:#9A5F0C;--vao:#0C0D0E}
+html.v-cofre[data-cor=petroleo]{--en:#12384A;--en2:#0A2330;--en3:#2C5C72;--ink:#F1EFE4;--ac:#F08A5D;--acf:#B04E26;--vao:#05141C}
+html.v-cofre[data-metal=latao]{--mt:#D2A24C;--mt2:#7A5517;--mt3:#F8E1A4}
+html.v-cofre[data-metal=cobre]{--mt:#CF8A62;--mt2:#74401F;--mt3:#F6C9AE}
+html.v-cofre[data-metal=grafite]{--mt:#85898D;--mt2:#3B3F43;--mt3:#C5C9CC}
+html.v-cofre[data-tema=escuro]{
+  --en:#22463A;--en2:#122920;--en3:#3C6B5B;--ink:#F1EFE4;--ac:#FF8B72;--acf:var(--ac);--vao:#07130F;
+  --lab:#20262A;--lt:#EEF1EC;--lt2:#B2BBB7;--mi:#333C40;--mi2:#8A9896;
+  --mocha:#C6D0CB;--creme:#161B1E;--oliva:#8CC58F;--terracota:#FF8F78;--borda:#3A4448;--aro:#9FD0BE;--sobre-cor:#101415;--acao-toast:#7A3A1E;
+  --sombra:0 2px 0 rgba(0,0,0,.3);--campo:#161B1E;--veu:rgba(0,0,0,.7);--veu-menu:rgba(0,0,0,.6);--hover-sec:#414C50;--hover-perigo:#4A231C;--placeholder:#B2BBB7;color-scheme:dark;
+}
+html.v-cofre[data-cor=cobalto][data-tema=escuro]{--en:#142C59;--en2:#0A1835;--en3:#2C4C88;--ac:#F2B632;--vao:#050C1B}
+html.v-cofre[data-cor=sinal][data-tema=escuro]{--en:#5C1A10;--en2:#350C06;--en3:#873325;--ac:#F4C95D;--vao:#190402}
+html.v-cofre[data-cor=marfim][data-tema=escuro]{--en:#4B432E;--en2:#2B2618;--en3:#716649;--ac:#8AD6C4;--vao:#15120A}
+html.v-cofre[data-cor=ferro][data-tema=escuro]{--en:#17181A;--en2:#0A0B0C;--en3:#33363A;--ac:#E8A33D;--vao:#040505}
+html.v-cofre[data-cor=petroleo][data-tema=escuro]{--en:#0A2230;--en2:#05131B;--en3:#1E4152;--ac:#F08A5D;--vao:#020A0F}
+
+/* 1.2.4 Letras */
+.v-bau body{font-family:"Alegreya Sans","Trebuchet MS",sans-serif;font-size-adjust:.5}
+.v-cofre body{font-family:"Barlow","Arial Narrow",system-ui,sans-serif}
+.v-bau :is(.topo h1,.orelha .nome,.janela-topo h3,.menu .marca,.pagina h2,#cap-ok,.tp-bt){font-family:"Pirata One","UnifrakturCook",serif;font-weight:400;font-size-adjust:none;letter-spacing:.01em}
+.v-cofre :is(.topo h1,.orelha .nome,.janela-topo h3,.menu .marca,.pagina h2,.sg-miolo strong,.tp-bt){font-family:"Big Shoulders Display","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.01em}
+.v-caixa :is(.topo h1,.orelha .nome,.janela-topo h3,.menu .marca,.pagina h2){font-family:"Caveat Brush","Segoe Print",cursive;font-weight:400;letter-spacing:0}
+.tem .janela-topo h3{font-size:25px;line-height:1.1}
+.tem .pagina h2{font-size:28px;line-height:1.1}
+
+/* 1.2.5 Página inicial: cabeçalho, quadro e captura ocupam a tela toda, sem rolar a página */
+.tem.r-caixa body{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.tem.r-caixa .topo{position:relative;flex:none;background:none}
+.tem.r-caixa #estado{flex:none}
+.tem.r-caixa main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;padding:0}
+.tem.r-caixa main>.carregando{flex:1;min-height:0;color:var(--no)}
+.tem.r-caixa .palco{flex:1;min-height:0;position:relative;display:flex;z-index:0;order:5}
+.tem .dec{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.tem #dec-ceu{position:fixed}
+.tem .dec svg{display:block}
+.tem.r-caixa #dica{display:none}
+.tem.r-caixa #nav-col{flex:none;order:1}
+.tem.r-caixa #faixa-paradas{display:none}
+.tem.r-caixa .filtros{flex:none;order:3;max-width:none;margin:0;padding:10px 14px}
+.tem.r-caixa .filtros .chip{padding:4px 11px}
+.tem.r-caixa .filtros:empty{display:none}
+.tem.r-caixa .filtros .chip{color:var(--no);border-color:currentColor}
+.tem.r-caixa .filtros .chip.on{background:var(--no);color:var(--fundo-q);border-color:var(--no)}
+.tem.r-caixa .resumo{flex:none;order:4;max-width:none;margin:0;padding:8px 14px;color:var(--no)}
+.tem.r-caixa .faixa{max-width:none;margin:10px 14px 0;border:0;border-radius:var(--raio-p);box-shadow:none}
+.tem.r-caixa .quadro{flex:1;min-width:0;min-height:0;gap:0;padding:0;align-items:stretch;scroll-snap-type:none;scrollbar-width:thin;scrollbar-color:var(--risca) transparent}
+.tem.r-caixa .coluna{flex:1 0 214px;max-width:none;max-height:none;min-height:0;padding:0;background:none;border-radius:0;position:relative}
+.tem.r-caixa .quadro.ajusta .coluna{min-width:0}
+.tem.r-caixa .col-lista{flex:1;min-height:0;gap:11px;border-radius:0;scrollbar-width:thin;scrollbar-color:var(--risca) transparent}
+.tem.r-caixa .col-lista.alvo{background:var(--alvo)}
+.tem.r-caixa .quadro .vazio{color:var(--no);border-color:currentColor;border-radius:var(--raio-p);font-size:14.5px;opacity:.86}
+.tem.r-caixa .quadro .vazio a{color:inherit}
+.tem.r-caixa .marcador{background:var(--ac,var(--fita,var(--mt)));height:4px}
+.tem.r-caixa .col-topo{padding:0;gap:4px;flex:none;color:var(--no)}
+.tem.r-caixa .col-topo .col-ico{width:auto;height:auto;background:none!important;color:inherit;border-radius:0}
+.tem.r-caixa .col-topo .col-ico svg{width:20px;height:20px}
+.tem .ct{margin:0;flex:1;min-width:0;font-size:inherit;overflow:visible}
+.tem .orelha{display:flex;align-items:center;gap:8px;width:100%;min-width:0;text-align:left;color:inherit;padding:0}
+.tem .orelha .nome{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
+.tem .orelha .n{flex:none;margin-left:auto;background:none;padding:0;color:inherit;font-size:14px;font-weight:700}
+.tem .col-acoes{display:flex;flex:none}
+.tem.r-caixa .col-acoes .ib{width:36px;height:36px;border-radius:50%;color:inherit}
+.tem .faixa-col{display:flex;align-items:center;gap:7px;flex:none;padding:8px 12px;font-size:14px;font-weight:600;color:var(--no);text-decoration:none;border:1.5px dashed currentColor;border-radius:var(--raio-p);grid-column:1/-1}
+.tem .faixa-col b{margin-left:auto;text-decoration:underline;text-underline-offset:3px}
+.tem.r-caixa .toasts{bottom:calc(var(--base-h,0px) + 14px)}
+.tem.r-caixa .pilula{bottom:calc(var(--base-h,0px) + 12px)}
+.tem .quadro .cartao .linha-link .tit{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+/* abrir o link: no canto de baixo, para o título ter a largura toda */
+.tem .quadro .abrir{position:absolute;right:7px;bottom:7px}
+.tem .quadro .linha-link{align-items:flex-start}
+.tem .quadro .cartao:has(.abrir) .rodape-c{padding-right:30px}
+.tem .quadro .cartao:has(.abrir):has(.rodape-c:empty) :is(.host,.nota){padding-right:28px}
+.tem .quadro .cartao .c-corpo{min-width:0}
+.tem .quadro .cartao.compacto .ico-c{background:var(--mi)}
+/* captura */
+.tem.r-caixa .captura{flex:none;order:8;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;position:relative;z-index:6}
+.tem.r-caixa .captura.foco{box-shadow:none}
+.tem.r-caixa .captura textarea{max-height:min(200px,26dvh)}
+.tem.r-caixa #cap-txt{display:block}
+.tem.r-caixa .captura:not(.cheia) .chips{display:none}
+.tem.r-caixa .captura .pendentes:empty{display:none}
+.tem.r-caixa .captura.arrastando .cap-papel{outline:3px dashed var(--caramelo);outline-offset:3px}
+/* uma linha só: anexo, campo, título e botão (Cofre sempre; Baú no computador) */
+.v-cofre.r-caixa .cap-in{display:flex;flex-wrap:wrap;align-items:center}
+.v-cofre.r-caixa .barra{display:contents}
+.v-cofre.r-caixa .chips{order:0;flex:1 0 100%}
+.v-cofre.r-caixa #cap-anexo{order:1}
+.v-cofre.r-caixa .cap-papel{order:2;flex:1;min-width:0;display:block}
+.v-cofre.r-caixa #cap-det{order:3}
+.v-cofre.r-caixa #cap-ok{order:4}
+
+@media(max-width:759px){
+  .tem.r-caixa .quadro{scroll-snap-type:x mandatory;scrollbar-width:none}
+  .tem.r-caixa .quadro::-webkit-scrollbar{display:none}
+  .tem.r-caixa .quadro.girando{scroll-snap-type:none}
+  .tem.r-caixa .coluna{flex:0 0 100%;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-stop:always;scrollbar-width:none}
+  .tem.r-caixa .coluna::-webkit-scrollbar{display:none}
+  .tem.r-caixa .col-lista{flex:none;overflow:visible;min-height:0}
+  .tem.r-caixa .quadro.ajusta .coluna{flex:0 0 100%}
+  .tem.r-caixa .filtros{display:none}
+  .tem.r-caixa.buscando .filtros:not(:empty),.tem.r-caixa.filtrando .filtros:not(:empty){display:flex}
+  .tem.r-caixa #bt-sel{display:none}
+}
+@media(min-width:760px){
+  .tem.r-caixa .topo #bt-sel.hidden{display:none}
+  .tem.r-caixa .col-acoes [data-acao=sel]{display:none}
+  /* foco: um clique no título abre só aquela coluna, na largura toda */
+  .tem.r-caixa .quadro.com-foco{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:auto minmax(0,1fr)}
+  .tem.r-caixa .com-foco .coluna{display:contents}
+  .tem.r-caixa .com-foco .col-lista{display:none}
+  .tem.r-caixa .com-foco .coluna.ativa .col-lista{display:grid;grid-column:1/-1;grid-row:2;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));align-content:start;align-items:start;gap:14px;padding:18px 24px 40px}
+  .tem.r-caixa .com-foco .col-topo{grid-row:1;position:relative}
+}
+/* toque em tela grande: os botões da coluna ficam sempre à mostra */
+@media(min-width:760px) and (hover:none){
+  .tem.r-caixa .coluna{flex-basis:256px}
+  .tem.r-caixa .orelha .col-ico{display:none}
+  .tem.r-caixa .orelha{padding-right:4px}
+}
+@media(min-width:760px) and (hover:hover){
+  .v-cofre.r-caixa .coluna{flex-basis:166px}
+  .tem.r-caixa .col-topo{position:relative}
+  .tem.r-caixa .col-acoes{position:absolute;right:6px;top:50%;transform:translateY(-50%);opacity:0;border-radius:18px;background:var(--fundo-o)}
+  .tem.r-caixa .coluna:is(:hover,:focus-within) .col-acoes{opacity:1}
+  .tem.r-caixa .com-foco .coluna .col-topo:is(:hover,:focus-within) .col-acoes{opacity:1}
+  .tem.r-caixa .com-foco .coluna:is(:hover,:focus-within) .col-topo:not(:hover,:focus-within) .col-acoes{opacity:0}
+}
+
+/* 1.2.6 BAÚ: tampa com bússola, interior de veludo, frente de madeira */
+html.v-bau.r-caixa{--barra-cor:var(--sky);--fundo-q:var(--vel);--fundo-o:var(--wd2)}
+.v-bau.r-caixa body{background:var(--sky)}
+.v-bau.r-caixa .topo h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.v-bau .topo .ib,.v-bau.r-caixa .captura .barra>.ib{width:50px;height:50px;border-radius:50%;background:var(--mt);color:var(--on);box-shadow:0 3px 0 var(--mt2),inset 0 0 0 4px rgba(255,255,255,.18)}
+.v-bau :is(.topo,.captura .barra)>.ib:active{transform:translateY(3px);box-shadow:inset 0 0 0 4px rgba(255,255,255,.18)}
+.v-bau :is(.topo,.captura .barra)>.ib.on{background:var(--mt3)}
+.v-bau .topo #bt-sel{margin-left:auto}
+.v-bau .topo .busca{height:46px;border:0;border-radius:3px;background:var(--pg);color:var(--tx);font-size:17px}
+.v-bau .topo .busca .ib{width:36px;height:36px;background:none;box-shadow:none;color:var(--tx)}
+.dec .lid,.dec .bussola{position:absolute}
+.bussola .agu{transform:rotate(var(--agulha,0deg));transform-origin:60px 60px;transition:transform .8s cubic-bezier(.3,1.9,.5,1)}
+.tem.buscando .dec .bussola{display:none}
+.tem .topo>.ib{flex:none}
+.v-bau.r-caixa .palco{margin:0 8px;background:var(--vel)}
+.v-bau.r-caixa #dec-fundo{inset:auto 0 0;height:104px;overflow:hidden}
+.v-bau.r-caixa :is(#estado:not(:empty),.filtros,.resumo,main>.carregando){margin-left:8px;margin-right:8px;background:var(--vel)}
+.v-bau.r-caixa #estado:not(:empty){padding:8px 0 0}
+.v-bau .quadro .cartao{background:var(--pg);color:var(--tx);border:0;border-radius:0;box-shadow:none;padding:12px 14px 13px;clip-path:polygon(0 3%,3% 0,22% 2%,47% 0,71% 2%,97% 0,100% 6%,99% 38%,100% 71%,99% 97%,81% 100%,58% 98%,31% 100%,4% 98%,0 92%,1% 55%);transition:transform .14s}
+.v-bau .quadro .cartao:active{transform:scale(.985)}
+.v-bau .quadro .cartao .tit{font-size:16.5px;font-weight:800;line-height:1.16}
+.v-bau .quadro .cartao :is(.txt,.nota){font-size:15px;line-height:1.28}
+.v-bau .quadro .cartao .host{font-size:14px}
+.v-bau .quadro .cartao.sel{background:var(--mi);box-shadow:inset 0 0 0 4px var(--mt2)}
+.v-bau .quadro .cartao:focus-visible{outline:0;box-shadow:inset 0 0 0 4px var(--aro)}
+.v-bau .quadro .cartao.pendente{box-shadow:inset 0 0 0 2px var(--aro)}
+.v-bau .quadro .tag{background:none;padding:0 3px 0 0;font-size:13.5px;font-weight:700;color:var(--tx2)}
+.v-bau .quadro .rodape-c{margin-top:5px}
+.v-bau .quadro .avatar{background:var(--mt)!important;color:var(--on);border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--mt3),0 2px 0 var(--mt2);font-size:15px;font-weight:800}
+.v-bau .quadro .arquivo-ext{background:var(--mi);border-radius:3px}
+.v-bau .quadro .thumb{margin:0 0 9px;border-radius:2px;background:var(--mi)}
+.v-bau .quadro .thumb>div{background:var(--mi)}
+.v-bau .quadro .fixo{top:11px;right:11px;width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2c5-1 6 3 10 4s7 5 6 9 3 6 1 11-7 4-9 8-7 2-11 3-7-3-10-5-1-7-4-10 1-7 1-11 5-5 8-7 4-2 8-2z' fill='%23A3211B'/%3E%3Ccircle cx='20' cy='20' r='11' fill='none' stroke='%236E100D' stroke-width='2'/%3E%3Cpath d='M20 15v13M15.5 18.5h9M13 23c1 4 4 5 7 5s6-1 7-5' stroke='%23F3C9B6' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='20' cy='13' r='2.2' fill='none' stroke='%23F3C9B6' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+.v-bau .quadro .fixo svg{display:none}
+.v-bau .quadro .cartao.tem-fixo:not(.compacto,.tile) :is(.tit,.txt,.linha-link){padding-right:34px}
+.v-bau .quadro .cartao.tem-fixo .linha-link .tit{padding-right:0}
+.v-bau .quadro .cartao.compacto{clip-path:none;border-radius:3px;padding:8px 11px}
+.v-bau .quadro .cartao.tile{clip-path:none;border-radius:3px;padding:0}
+.v-bau .quadro .cartao.compacto .tit{font-size:15.5px;line-height:1.3}
+.v-bau :is(.ck-feito,.chk-l .cx){border-radius:4px;transform:rotate(-4deg)}
+.v-bau :is(.ck-feito:not(.ok),.chk-l:not(.ok) .cx){border-color:var(--tx2)}
+.v-bau .selecionando .cartao:not(.compacto,.tile),.v-caixa .selecionando .cartao:not(.compacto,.tile){padding-left:42px}
+.v-bau .selecionando .cartao .marca-sel{top:12px;left:11px}
+.v-caixa .selecionando .cartao .marca-sel{top:12px;left:10px}
+.v-caixa .selecionando .cartao .thumb{margin-left:-42px}
+.v-bau.r-caixa .captura{padding:25px 56px calc(16px + env(safe-area-inset-bottom))}
+.v-bau.r-caixa .cap-in{display:block}
+.v-bau.r-caixa .cap-papel{display:block;background:var(--pg);color:var(--tx);border-radius:3px;padding:11px 14px;font-size:17px}
+.v-bau.r-caixa .captura textarea{font-size:17px}
+.v-bau.r-caixa .barra{margin-top:10px;gap:10px;flex-wrap:nowrap}
+.v-bau.r-caixa .barra>.ib{flex:none;width:46px;height:46px}
+.v-bau.r-caixa #cap-ok{flex:1;height:50px;min-width:0;padding:0 14px;border-radius:8px 8px 14px 14px;background:var(--mt);color:var(--on);font-size:25px;box-shadow:0 4px 0 var(--mt2),inset 0 0 0 2px rgba(255,255,255,.25)}
+.v-bau.r-caixa #cap-ok:active{transform:translateY(4px);box-shadow:none}
+.v-bau.r-caixa .captura .chip{background:var(--wd2);color:var(--cl)}
+.v-bau.r-caixa .captura .chip.on{background:var(--mt);color:var(--on)}
+.v-bau.r-caixa .captura .destino{color:var(--cl)}
+/* gavetas de colunas (celular) */
+.v-bau.r-caixa .abas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:start;gap:3px;height:76px;margin:0 8px;padding:6px 6px 0;background:var(--vel);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.v-bau.r-caixa .abas.muitas{grid-auto-columns:minmax(72px,1fr)}
+.v-bau .aba{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:60px;min-width:0;padding:0 3px;font-size:13.5px;font-weight:700;line-height:1.1;color:var(--cl);background:var(--wd2);border-radius:0 0 8px 8px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35);transition:height .22s cubic-bezier(.2,1.6,.4,1)}
+.v-bau .aba span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v-bau .aba.on{height:68px;color:var(--on);background:var(--mt);box-shadow:none}
+.tem .aviso-aba{position:absolute;right:7px;top:6px;width:9px;height:9px;border-radius:50%;background:#C43A22;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+
+@media(max-width:759px){
+  .v-bau.r-caixa .topo{--lid:clamp(112px,22dvh,200px);height:calc(var(--lid) + env(safe-area-inset-top));padding:calc(env(safe-area-inset-top) + 18px) 30px 0;gap:12px}
+  .v-bau.r-caixa .topo #bt-busca{margin-left:auto}
+  .v-bau.r-caixa .coluna{padding:2px 14px 86px}
+  .v-bau.r-caixa .col-topo{height:44px;padding:0 2px 0 4px}
+  .v-bau.r-caixa .orelha{pointer-events:none}
+  .v-bau.r-caixa .orelha .nome{font-size:25px}
+  .v-bau.r-caixa .orelha .n{margin-left:2px}
+  .v-bau.r-caixa .orelha .col-ico{display:none}
+  .v-bau.r-caixa .barra{flex-wrap:wrap}
+  .v-bau.r-caixa .captura .chips{order:-1;flex:1 0 100%}
+}
+@media(max-width:759px) and (max-height:540px){
+  .v-bau.r-caixa .topo{--lid:62px;padding-top:calc(env(safe-area-inset-top) + 6px)}
+  .v-bau.r-caixa .dec .bussola,.v-bau.r-caixa .abas{display:none}
+  .v-bau.r-caixa .topo .ib{width:44px;height:44px}
+  .v-bau.r-caixa .captura{padding-top:20px;padding-bottom:12px}
+}
+@media(min-width:760px){
+  .v-bau.r-caixa .topo{height:clamp(96px,24vh,196px);margin:clamp(6px,2vh,16px) 30px 0;padding:18px calc(12.3% + 42px) 0;gap:12px}
+  .v-bau.r-caixa .topo .busca{flex:0 1 270px;margin-left:auto}
+  .v-bau.r-caixa .topo .busca:not(.hidden)~#bt-sel{margin-left:0}
+  .v-bau.r-caixa main{margin-top:-8px}
+  .v-bau.r-caixa .palco,.v-bau.r-caixa :is(#estado:not(:empty),.filtros,.resumo,main>.carregando){margin-left:38px;margin-right:38px}
+  .v-bau.r-caixa .abas{display:none}
+  .v-bau.r-caixa .quadro:not(.com-foco) .coluna{border-right:12px solid var(--wd2)}
+  .v-bau.r-caixa .quadro:not(.com-foco) .coluna:not(:last-child)::after{content:"";position:absolute;right:0;top:0;bottom:0;width:3px;background:var(--wd3);z-index:1}
+  .v-bau.r-caixa .quadro .coluna:last-child{border-right:0}
+  .v-bau.r-caixa .col-topo{height:50px;margin:0 14px;border-radius:0 0 8px 8px;background:var(--wd2);color:var(--cl)}
+  .v-bau.r-caixa .orelha{height:50px;padding:0 12px}
+  .v-bau.r-caixa .orelha .nome{font-size:24px}
+  .v-bau.r-caixa .coluna.em-foco .col-topo{background:var(--mt);color:var(--on);--fundo-o:var(--mt)}
+  .v-bau.r-caixa .col-lista{padding:14px 14px 64px}
+  .v-bau.r-caixa .captura{margin:-8px 20px 0;padding:30px calc(12.9% + 44px) 22px}
+  .v-bau.r-caixa .cap-in{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .v-bau.r-caixa .barra{display:contents}
+  .v-bau.r-caixa .chips{order:0;flex:1 0 100%}
+  .v-bau.r-caixa #cap-anexo{order:1}
+  .v-bau.r-caixa #cap-det{order:2}
+  .v-bau.r-caixa .cap-papel{order:3;flex:1;min-width:0}
+  .v-bau.r-caixa #cap-ok{order:4;flex:none;padding:0 24px}
+}
+@media(min-width:760px) and (max-height:560px){
+  .v-bau.r-caixa .topo{height:66px;padding-top:4px;margin-top:4px}
+  .v-bau.r-caixa .dec .bussola{display:none}
+  .v-bau.r-caixa .captura{padding-top:20px;padding-bottom:12px}
+}
+
+/* 1.2.7 COFRE: plaqueta, parede de gavetas, fenda e segredo giratório */
+html.v-cofre.r-caixa{--fundo-q:var(--vao);--fundo-o:var(--vao)}
+.v-cofre.r-caixa body{background:var(--en);color:var(--ink)}
+.v-cofre .topo{background:var(--en);box-shadow:inset 0 -3px 0 var(--en2);gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 14px}
+.v-cofre .topo .ib{width:46px;height:46px;border-radius:50%;background:var(--mt);color:var(--on);box-shadow:0 2px 0 var(--mt2)}
+.v-cofre .topo .ib:active{transform:translateY(2px);box-shadow:none}
+.v-cofre .topo .ib.on{background:var(--mt3)}
+.v-cofre .topo h1{flex:1;min-width:0;height:46px;margin:0;display:block;text-align:center;font-size:28px;line-height:46px;color:var(--on);background:var(--mt);border-radius:5px;box-shadow:inset 0 1.5px 0 var(--mt3),0 2px 0 var(--mt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 10px}
+.v-cofre .topo .busca{height:46px;border:0;border-radius:5px;background:var(--vao);color:var(--cl);box-shadow:0 0 0 2.5px var(--mt),0 0 0 4px var(--mt2);font-size:16px}
+.v-cofre .topo .busca .ib{width:36px;height:36px;background:none;box-shadow:none;color:var(--cl)}
+.v-cofre .topo .busca input::placeholder{color:inherit;opacity:.8}
+.v-cofre.r-caixa main{background:var(--en)}
+.v-cofre.r-caixa .palco{background:var(--vao)}
+.v-cofre.r-caixa :is(.filtros,.resumo,main>.carregando){background:var(--vao)}
+.v-cofre .quadro .cartao{display:flex;flex-direction:column;padding:11px;border:0;border-radius:4px;color:var(--ink);background:var(--en);box-shadow:inset 0 1.5px 0 var(--en3),inset 1.5px 0 0 var(--en3),inset -2px -2px 0 var(--en2);transition:transform .16s}
+.v-cofre .quadro .cartao:active{transform:translateY(2px)}
+.v-cofre .quadro .c-corpo{flex:1;background:var(--lab);color:var(--lt);padding:8px 10px;border-radius:2px;box-shadow:0 0 0 2.5px var(--mt),0 0 0 4px var(--mt2);overflow:hidden}
+.v-cofre .quadro .cartao .tit{font-size:15.5px;font-weight:700;line-height:1.16}
+.v-cofre .quadro .cartao :is(.txt,.nota){font-size:14px;line-height:1.28}
+.v-cofre .quadro .cartao .host{font-size:13px;margin-top:2px}
+.v-cofre .quadro .avatar{display:none}
+.v-cofre .quadro .linha-link{gap:9px}
+.v-cofre .quadro .arquivo-ext{border-radius:2px;width:30px;height:32px;font-size:9.5px}
+.v-cofre .quadro .thumb{margin:-8px -10px 8px;border-radius:0}
+.v-cofre .quadro .c-corpo:has(>.thumb:last-child) .thumb{margin-bottom:-8px}
+.v-cofre .quadro .rodape-c{display:flex;flex-wrap:nowrap;gap:7px;height:30px;margin:10px 1px -5px;padding-right:34px;color:var(--ink);overflow:hidden}
+.v-cofre .quadro .rodape-c::before{content:attr(data-n);flex:none;font:800 18px/1 "Big Shoulders Display","Arial Narrow",sans-serif}
+.v-cofre .quadro .tag{flex:0 1 auto;min-width:0;background:none;color:inherit;padding:0;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v-cofre .quadro .chip-ag{flex:none;background:var(--lab);color:var(--lt)}
+.v-cofre .quadro .cartao>.fch{position:absolute;right:10px;bottom:8px}
+.v-cofre .quadro .abrir{position:absolute;right:8px;bottom:6px;width:28px;height:28px;border-radius:50%;background:var(--mt);color:var(--on);box-shadow:0 0 0 1.5px var(--mt2)}
+.v-cofre .quadro .abrir:hover{background:var(--mt3)}
+.v-cofre .quadro .linha-tarefa{display:block}
+.v-cofre .quadro .linha-tarefa .ck-feito,.v-cofre .quadro .compacto .ck-feito{width:28px;height:28px;border:0;background:var(--mt);box-shadow:inset 0 0 0 2px var(--mt2);margin:0}
+.v-cofre .quadro .linha-tarefa .ck-feito{position:absolute;right:8px;bottom:6px;z-index:1}
+.v-cofre .quadro .linha-tarefa .abrir{right:44px}
+.v-cofre .quadro .linha-tarefa+*{margin:0}
+.v-cofre .quadro .ck-feito.ok{background:var(--vao);color:var(--mt3)}
+.v-cofre .quadro .cartao:has(.linha-tarefa .abrir) .rodape-c{padding-right:72px}
+.v-cofre .quadro .fixo{top:auto;right:auto;bottom:15px;left:45px;width:12px;height:12px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 2px var(--mt2)}
+.v-cofre .quadro .fixo svg{display:none}
+.v-cofre .quadro .tem-fixo .rodape-c::before{margin-right:22px}
+.v-cofre .quadro .cartao.tem-fixo :is(.tit,.txt,.linha-link){padding-right:0}
+.v-cofre .quadro .cartao.sel{box-shadow:0 0 0 3px var(--ac),inset 0 1.5px 0 var(--en3)}
+.v-cofre .quadro .cartao.pendente{outline:2px dashed var(--ac);outline-offset:-4px}
+.v-cofre .quadro .cartao.pendente:not(.tile):not(.compacto)::after{display:none}
+.v-cofre .selecionando .cartao:not(.compacto,.tile){padding-left:11px}
+.v-cofre .selecionando .cartao:not(.compacto,.tile) .c-corpo{padding-left:36px}
+.v-cofre .selecionando .cartao .thumb{margin-left:-36px}
+.v-cofre .selecionando .cartao .marca-sel{top:15px;left:17px}
+.v-cofre .quadro .veu-sens{inset:11px 11px 40px}
+.v-cofre .quadro .cartao.compacto{flex-direction:row;padding:8px 10px}
+.v-cofre .quadro .cartao.compacto .tit{font-size:14.5px}
+.v-cofre .quadro .cartao.compacto .meta-c{color:inherit}
+.v-cofre .quadro .cartao.compacto .ico-c{background:var(--lab);color:var(--lt);border-radius:3px}
+.v-cofre .quadro .cartao.tile{padding:8px}
+.v-cofre .quadro .cartao.tile .tile-ico{color:inherit}
+.v-cofre .oca{display:flex;align-items:flex-end;justify-content:flex-end;min-height:140px;padding:9px;border-radius:4px;background:var(--en2);opacity:.6;box-shadow:inset 0 1.5px 0 var(--en3)}
+.v-cofre.r-caixa .captura{background:var(--en);padding:19px 21px 14px;box-shadow:inset 0 3px 0 var(--en3)}
+.v-cofre.r-caixa .cap-in{gap:2px;padding:4px;background:var(--vao);color:var(--cl);border-radius:5px;box-shadow:0 0 0 3px var(--mt),0 0 0 5px var(--mt2)}
+.v-cofre.r-caixa .cap-papel{padding:9px 6px}
+.v-cofre.r-caixa .captura :is(textarea,.cap-extra){color:var(--cl);font-size:16px}
+.v-cofre.r-caixa .captura :is(textarea,.cap-extra)::placeholder{color:inherit;opacity:.8}
+.v-cofre.r-caixa .captura .cap-extra{border-color:var(--en2)}
+.v-cofre.r-caixa .barra>.ib{color:var(--cl);flex:none}
+.v-cofre.r-caixa .barra>.ib.on{background:var(--en2)}
+.v-cofre.r-caixa .captura:not(.foco,.cheia,.detalhes) #cap-det{display:none}
+.v-cofre.r-caixa .captura .chips{padding:5px 5px 3px}
+.v-cofre.r-caixa .captura .chip{background:none;color:var(--cl);border-color:var(--en2)}
+.v-cofre.r-caixa .captura .chip.on{background:var(--mt);color:var(--on);border-color:var(--mt)}
+.v-cofre.r-caixa .captura .destino{color:var(--cl)}
+.v-cofre.r-caixa #cap-ok{height:44px;padding:0 15px;border-radius:4px;background:var(--mt);color:var(--on);font-weight:700;font-size:16px;box-shadow:inset 0 1.5px 0 var(--mt3),0 2px 0 var(--mt2)}
+.v-cofre.r-caixa #cap-ok svg{display:none}
+.v-cofre.r-caixa #cap-ok:active{transform:translateY(2px);box-shadow:none}
+.v-cofre.r-caixa .captura .aviso-cap{background:var(--lab);color:var(--lt2)}
+/* o segredo: gira com o quadro (celular) */
+.v-cofre.r-caixa #nav-col.segredo{order:9;position:relative;height:clamp(98px,24dvh,206px);overflow:hidden;background:var(--en);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.v-cofre .segredo.solto{cursor:grabbing}
+.sg-roda,.sg-miolo{position:absolute;left:50%;border-radius:50%}
+.sg-roda{top:15px;width:500px;height:500px;margin-left:-250px;background:var(--mt);box-shadow:0 0 0 4px var(--mt3),0 0 0 9px var(--mt2)}
+.sg-gira{position:absolute;left:50%;top:265px;width:0;height:0}
+.sg-gira.salta{transition:transform .5s cubic-bezier(.3,1.35,.5,1)}
+.sg-gira>svg{position:absolute;left:-250px;top:-250px;overflow:visible;display:block}
+.sg-m{position:absolute;left:-41px;top:-238px;width:82px;height:58px;transform-origin:41px 238px;transform:rotate(var(--g));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 3px;color:var(--on);font-size:13.5px;font-weight:600;line-height:1.1;border-radius:8px}
+.sg-m span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-m.on{font-weight:700;box-shadow:inset 0 0 0 2.5px var(--on)}
+.sg-m .aviso-aba{right:12px}
+.sg-pont{position:absolute;left:50%;top:0;margin-left:-13px}
+.sg-miolo{top:105px;width:240px;height:240px;margin-left:-120px;padding:15px 34px 0;text-align:center;color:var(--on);background:var(--mt3);box-shadow:0 0 0 4px var(--mt2);pointer-events:none}
+.sg-miolo strong{display:block;font-size:28px;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-miolo small{display:block;margin-top:3px;font-size:14px;font-weight:600}
+
+@media(max-width:759px){
+  .v-cofre.r-caixa .coluna{padding:4px 14px 16px}
+  .v-cofre.r-caixa .col-topo{height:44px;margin:0 -4px}
+  .v-cofre.r-caixa .orelha{pointer-events:none;padding-left:4px}
+  .v-cofre.r-caixa .orelha .nome{font-size:22px}
+  .v-cofre.r-caixa .orelha .n{margin-left:2px}
+  .v-cofre.r-caixa .col-lista:is(.v-cartoes,.v-grade){display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;align-content:start;align-items:stretch}
+  .v-cofre.r-caixa .v-cartoes .cartao{min-height:140px}
+  .v-cofre.r-caixa .captura .chips{padding-bottom:6px}
+}
+@media(max-width:759px) and (max-height:540px){
+  .v-cofre.r-caixa .segredo{display:none}
+  .v-cofre.r-caixa .topo{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:9px}
+  .v-cofre.r-caixa .captura{padding-top:13px;padding-bottom:12px}
+}
+@media(min-width:760px){
+  .v-cofre.r-caixa .segredo{display:none}
+  .v-cofre.r-caixa .captura{order:0;padding:20px 28px 20px;box-shadow:inset 0 -3px 0 var(--en2)}
+  .v-cofre.r-caixa .cap-in{padding:4px 5px}
+  .v-cofre.r-caixa .quadro{gap:12px;padding:6px 20px 18px}
+  .v-cofre.r-caixa .quadro.com-foco{row-gap:0}
+  .v-cofre.r-caixa .col-topo{height:46px;border-bottom:4px solid var(--en);margin-bottom:12px}
+  .v-cofre.r-caixa .orelha{height:42px;padding:0 9px}
+  .v-cofre.r-caixa .orelha .nome{font-size:21px}
+  .v-cofre.r-caixa .coluna.em-foco .col-topo{border:0;border-radius:4px;color:var(--on);background:var(--mt);box-shadow:inset 0 2px 0 var(--mt3),inset 0 -3px 0 var(--mt2);--fundo-o:var(--mt)}
+  .v-cofre.r-caixa .col-lista{padding:0;gap:12px}
+  .v-cofre.r-caixa .quadro:not(.com-foco) .col-lista::after{content:"";flex:1;min-height:0;border-radius:4px;background:var(--en2);opacity:.42}
+  .v-cofre.r-caixa .quadro:not(.com-foco) .col-lista.v-grade::after{display:none}
+  .v-cofre.r-caixa .com-foco .coluna.ativa .col-lista{padding:4px 4px 20px}
+  .v-cofre.r-caixa .col-lista>*{flex:none}
+  .v-cofre .oca{display:none}
+}
+/* a porta fica aberta à esquerda (telas largas), em todas as páginas */
+.porta{display:none}
+@media(min-width:1100px){
+  .v-cofre.tem:not(.x) body{height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template-columns:306px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:var(--en)}
+  .v-cofre .topo{position:relative;grid-row:1/3;grid-column:1;display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:0;padding:0 46px;background:none;box-shadow:none}
+  .v-cofre .topo.hidden~main{grid-column:1/-1}
+  .v-cofre #dec-topo{position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .v-cofre #estado{grid-column:2;grid-row:1}
+  .v-cofre main{grid-column:2;grid-row:2;min-height:0;overflow-y:auto}
+  .v-cofre.r-caixa main{overflow:visible}
+  .v-cofre .topo>#bt-menu,.v-cofre .topo>#bt-sel,.v-cofre .topo>#bt-busca{display:none}
+  .v-cofre .topo h1,.v-cofre .topo .busca{flex:none;height:56px;margin:clamp(40px,7.4vh,60px) 0 0;line-height:56px;font-size:31px}
+  .v-cofre .topo .busca{font-size:16px;line-height:normal}
+  .porta{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:clamp(40px,6.8vh,58px)}
+  .porta .pt-disco{flex:none;position:relative;align-self:center;width:min(222px,29vh);height:min(222px,29vh);margin:clamp(14px,3vh,28px) 0 clamp(6px,1.8vh,16px)}
+  .porta .pt-disco svg{width:100%;height:100%;overflow:visible}
+  .porta .pt-disco>svg.sg-pont{position:absolute;left:50%;top:-15px;width:26px;height:20px;margin-left:-13px}
+  .porta .gira2{transform:rotate(var(--giro,0deg));transition:transform .65s cubic-bezier(.3,1.35,.5,1)}
+  .pt-nav{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;color:var(--ink)}
+  .pt-l{display:flex;align-items:center;gap:12px;width:100%;min-height:37px;color:inherit;text-decoration:none;text-align:left;font-size:16px;font-weight:600;border-bottom:1.5px solid var(--en2)}
+  .pt-l b{margin-left:auto;font-size:14px;font-weight:600}
+  .pt-l:hover{color:var(--ink);box-shadow:inset 0 -3px 0 var(--en2)}
+  .pt-l.on{box-shadow:inset 0 -3px 0 var(--ac)}
+  .pt-tr{flex:none;height:46px;margin-top:14px;border-radius:4px;text-align:center;font-weight:700;font-size:16px;background:var(--mt);color:var(--on);box-shadow:inset 0 1.5px 0 var(--mt3),0 2px 0 var(--mt2)}
+  .pt-tr:active{transform:translateY(2px);box-shadow:none}
+}
+@media(min-width:1100px) and (max-height:680px){.porta .pt-disco{display:none}.v-cofre .topo h1,.v-cofre .topo .busca{margin-bottom:14px}}
+
+/* 1.2.8 CAIXA: aba de papelão, divisores e etiqueta */
+html.v-caixa.r-caixa{--fundo-q:var(--dentro);--fundo-o:var(--kr)}
+.v-caixa.r-caixa body{background:var(--chao)}
+.v-caixa .onda{position:absolute;height:10px;background:var(--kr3);border-top:3px solid var(--kr2);border-bottom:3px solid var(--kr2)}
+.v-caixa .dec i{position:absolute;display:block}
+.v-caixa .aba-p{background:var(--kr)}
+.v-caixa .fita-p{background:var(--fita);opacity:.9}
+.v-caixa.r-caixa .topo{padding:env(safe-area-inset-top) 22px 0;gap:4px;color:var(--ink)}
+.v-caixa .topo .ib{width:46px;height:46px;border-radius:8px;color:var(--ink)}
+.v-caixa .topo .ib svg{width:25px;height:25px}
+@media(hover:hover){.v-caixa.r-caixa .topo .ib:hover{background:rgba(0,0,0,.09)}}
+.v-caixa .topo .ib.on{background:var(--forte);color:var(--sf)}
+.v-caixa .topo h1{font-size:41px;line-height:1;color:var(--ink)}
+.v-caixa .topo .busca{height:48px;border:2px solid var(--forte);border-radius:4px;background:var(--pap);font-size:16px}
+.v-caixa .topo .busca .ib{width:36px;height:36px}
+.v-caixa.r-caixa .palco{background:var(--dentro)}
+.v-caixa.r-caixa :is(#estado:not(:empty),.filtros,.resumo,main>.carregando){background:var(--dentro)}
+.v-caixa .quadro .cartao{background:var(--pap);color:var(--ink);border:0;border-bottom:3px solid var(--kr2);border-radius:3px;box-shadow:none;padding:12px 13px;transition:transform .14s}
+.v-caixa .quadro .cartao:active{transform:translateY(2px)}
+.v-caixa .quadro .cartao .tit{font-size:15px;font-weight:600;line-height:1.25}
+.v-caixa .quadro .thumb{margin:-12px -13px 9px;border-radius:3px 3px 0 0}
+.v-caixa .quadro .c-corpo:has(+.rodape-c:empty)>.thumb:last-child{margin-bottom:-12px;border-radius:3px}
+.v-caixa .quadro .tag{padding:1px 9px 1px 14px;border-radius:0;font-size:12.5px;background:var(--mi);color:var(--ink);clip-path:polygon(8px 0,100% 0,100% 100%,8px 100%,0 50%)}
+.v-caixa .quadro :is(.avatar,.arquivo-ext){border-radius:4px}
+.v-caixa .quadro .fixo{top:-7px;right:14px;width:54px;height:18px;background:var(--fita);opacity:.92;transform:rotate(4deg);clip-path:polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0);z-index:1}
+.v-caixa .quadro .fixo svg{display:none}
+.v-caixa .quadro .cartao.tem-fixo :is(.tit,.txt,.linha-link){padding-right:0}
+.v-caixa .quadro .cartao.sel{box-shadow:0 0 0 3px var(--forte)}
+.v-caixa .quadro .cartao.pendente{border:1.5px dashed var(--aro);border-bottom-width:3px}
+.v-caixa .quadro .cartao.compacto{padding:8px 11px}
+.v-caixa .quadro .cartao.tile{padding:0}
+.v-caixa :is(.ck-feito,.chk-l .cx){border-radius:3px}
+.v-caixa.r-caixa .cap-in{display:block;background:var(--pap);color:var(--ink);border-radius:4px;box-shadow:inset 0 0 0 2px var(--forte);padding:12px 10px 9px 14px}
+.v-caixa.r-caixa .cap-papel{display:block}
+.v-caixa.r-caixa .barra>.ib{flex:none;margin:0}
+.v-caixa.r-caixa .barra>#cap-anexo{margin-left:-9px}
+.v-caixa.r-caixa .barra{margin-top:6px;gap:2px}
+.v-caixa.r-caixa #cap-ok{margin-left:auto;height:46px;padding:0 19px;border-radius:5px;font-weight:700;font-size:16px}
+.v-caixa.r-caixa .captura .chips{margin:0 6px}
+.v-caixa.r-caixa .captura .chip{border-radius:4px;background:var(--mi)}
+.v-caixa.r-caixa .captura .chip.on{background:var(--forte);color:var(--sf)}
+
+@media(max-width:759px){
+  .v-caixa.r-caixa .topo{height:calc(clamp(74px,12.4dvh,114px) + env(safe-area-inset-top));padding-bottom:12px}
+  .v-caixa.r-caixa .topo h1{flex:1;margin:0;display:block;text-align:center;font-size:clamp(31px,9.6vw,42px);white-space:nowrap;transform:rotate(-1.5deg)}
+  .v-caixa.r-caixa main::before,.v-caixa.r-caixa main::after{content:"";position:absolute;top:0;bottom:0;width:16px;background:var(--kr2);z-index:0}
+  .v-caixa.r-caixa main::before{left:0}.v-caixa.r-caixa main::after{right:0}
+  .v-caixa.r-caixa .palco,.v-caixa.r-caixa :is(#estado:not(:empty),.filtros,.resumo){margin-left:16px;margin-right:16px}
+  /* arquivo de divisores: o aberto ocupa o espaço, os outros ficam empilhados em cima e embaixo */
+  .v-caixa.r-caixa .quadro{flex-direction:column;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;overscroll-behavior-y:contain;padding-top:12px;--pas:47px}
+  .v-caixa.r-caixa .coluna{display:contents}
+  .v-caixa.r-caixa .col-topo{position:sticky;top:calc(var(--k)*var(--pas) - 12px);bottom:calc((var(--n) - 1 - var(--k))*var(--pas));z-index:2;display:flex;align-items:flex-end;height:47px;padding:0 0 7px;gap:0;background:var(--dentro);border-bottom:0;color:var(--ink)}
+  .v-caixa.r-caixa .quadro.muitas .col-topo{position:relative;top:auto;bottom:auto}
+  .v-caixa.r-caixa .col-topo::before{content:"";flex:var(--k) 1 0}
+  .v-caixa.r-caixa .col-topo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--kr);border-top:3px solid var(--kr3)}
+  .v-caixa.r-caixa .ct{flex:0 1 auto;margin-right:0}
+  .v-caixa.r-caixa .col-topo .resto{flex:calc(var(--n) - 1 - var(--k)) 1 0}
+  .v-caixa.r-caixa .orelha{height:40px;padding:0 16px;border-radius:10px 10px 0 0;background:var(--kr);box-shadow:inset 0 2px 0 var(--kr3)}
+  .v-caixa.r-caixa .orelha .nome{font-size:25px}
+  .v-caixa.r-caixa .orelha .n{margin-left:0}
+  .v-caixa.r-caixa .coluna.ativa .orelha{background:var(--kr3)}
+  .v-caixa.r-caixa .coluna:not(.ativa) .col-topo{padding-right:12px}
+  .v-caixa.r-caixa .coluna:not(.ativa) .col-acoes{display:none}
+  .v-caixa.r-caixa .coluna.ativa .col-topo::before{flex-grow:0}
+  .v-caixa.r-caixa .coluna.ativa .col-topo .resto{flex-grow:1}
+  .v-caixa.r-caixa .col-acoes{color:var(--no);padding-bottom:2px}
+  .v-caixa.r-caixa .col-lista{display:none}
+  .v-caixa.r-caixa .coluna.ativa .col-lista{display:flex;flex:1 0 auto;padding:13px 12px 18px;background:var(--kr)}
+  .v-caixa.r-caixa .coluna.ativa .col-lista.v-grade{display:grid}
+  .v-caixa.r-caixa .quadro :is(.vazio,.faixa-col){color:var(--ink)}
+  .v-caixa.r-caixa .captura{padding:24px 26px calc(14px + env(safe-area-inset-bottom))}
+}
+@media(max-width:759px) and (max-height:540px){
+  .v-caixa.r-caixa .topo{height:calc(58px + env(safe-area-inset-top));padding-bottom:8px}
+  .v-caixa.r-caixa .coluna:not(.ativa) .col-topo{display:none}
+  .v-caixa.r-caixa .captura{padding-top:16px;padding-bottom:10px}
+}
+@media(min-width:760px){
+  .v-caixa.r-caixa .topo{height:clamp(92px,17vh,134px);padding:0 92px 12px 100px;gap:6px}
+  .v-caixa.r-caixa .topo h1{margin:0 auto 0 0;font-size:clamp(38px,4.2vw,54px);white-space:nowrap;transform:rotate(-2deg);order:-1}
+  .v-caixa.r-caixa .topo #bt-menu{order:9}
+  .v-caixa.r-caixa .topo .busca{flex:0 1 300px;margin-left:auto}
+  .v-caixa.r-caixa main{padding:0 72px 52px}
+  .v-caixa.r-caixa .quadro:not(.com-foco) .coluna:not(:last-child){border-right:9px solid var(--kr)}
+  .v-caixa.r-caixa .col-topo{height:50px;margin:0 14px;border-radius:0 0 8px 8px;background:var(--kr);color:var(--ink)}
+  .v-caixa.r-caixa .orelha{height:50px;padding:0 12px}
+  .v-caixa.r-caixa .orelha .nome{font-size:26px}
+  .v-caixa.r-caixa .coluna.em-foco .col-topo{background:var(--kr3);--fundo-o:var(--kr3)}
+  .v-caixa.r-caixa .col-lista{padding:18px 14px 24px;gap:12px}
+  .v-caixa.r-caixa .captura{order:0;max-width:640px;width:calc(100% - 24px);margin:10px auto 0}
+}
+@media(min-width:1000px){
+  .v-caixa.r-caixa main{z-index:21}
+  .v-caixa.r-caixa .topo .busca{order:-1;flex:none;width:calc(clamp(330px,31vw,452px) - 130px);margin:0 auto 0 0}
+  .v-caixa.r-caixa .captura{position:absolute;top:calc(12px - clamp(92px,17vh,134px));left:calc(clamp(330px,31vw,452px));right:252px;width:auto;margin:0;max-width:600px}
+  .v-caixa.r-caixa .cap-in{padding:10px 10px 8px 14px}
+  .v-caixa.r-caixa .barra{margin-top:3px}
+  .v-caixa.r-caixa #cap-ok{height:42px}
+}
+
+/* 1.2.9 Outras páginas, menu e janelas */
+.tem:not(.r-caixa,.v-cofre) .topo h1{line-height:1.1}
+.tem:not(.r-caixa) main{padding:18px 14px 44px}
+.tem .pagina{background:var(--espuma);color:var(--texto);border-radius:var(--raio-p);padding:18px 18px 22px;position:relative}
+.tem .pagina .cartao-cfg{background:none;border-radius:0;box-shadow:none;padding:18px 0 16px;margin:0;border-top:1.5px dashed var(--borda-campo)}
+.tem .pagina .linha-p{background:none;border-radius:0;box-shadow:none;border-bottom:1.5px dashed var(--borda-campo);padding:11px 2px}
+.tem .pagina .lista-p{gap:0}
+.tem .pagina .vazio{border-color:var(--borda-campo)}
+.tem .segm{border-radius:6px}
+.tem .segm button{border-radius:4px}
+.tem :is(.bt,.campo input,.campo textarea,.campo select){border-radius:var(--raio-p)}
+.tem .menu{padding-bottom:calc(14px + env(safe-area-inset-bottom));overflow-y:auto}
+.tem .menu .marca{font-size:31px;line-height:1.05;padding:8px 10px 12px}
+.tem .menu .marca .col-ico{display:none}
+.tem .menu a{border-radius:0;padding:13px 6px;margin:0 8px;font-weight:600;font-size:16.5px;border-bottom:1.5px dashed var(--borda-campo)}
+.tem .menu a:hover{background:none;box-shadow:inset 0 -3px 0 var(--borda)}
+.tem .menu a.on{background:none;box-shadow:inset 0 -3px 0 var(--caramelo)}
+.tem .menu .nota-m{display:block;margin-left:auto;font-size:14px;font-weight:500;color:var(--texto-2);white-space:nowrap}
+.tem .menu a .cont{margin-left:auto}
+.tem .menu a .cont:not(.hidden)+.nota-m{margin-left:0}
+.tem .menu #bt-tampa{display:block;flex:none;margin:16px 8px 0;height:48px;border-radius:5px;background:var(--espresso);color:var(--espuma);font-weight:700;text-align:center}
+.tem .janela{border-radius:var(--raio) var(--raio) 0 0}
+@media(min-width:700px){.tem .janela{border-radius:var(--raio)}}
+.tem :is(.login,.toast,.barra-sel){border-radius:var(--raio)}
+.tem .topo.hidden{display:none!important}
+
+.v-bau:not(.r-caixa) body{background:var(--wd2)}
+.v-bau:not(.r-caixa) .topo{background:var(--wd);box-shadow:inset 0 -3px 0 var(--mt2),inset 0 -9px 0 var(--mt);padding-bottom:20px;gap:12px}
+.v-bau:not(.r-caixa) .topo h1{font-size:31px;color:var(--cl)}
+.v-bau:not(.r-caixa) .topo .ib{width:44px;height:44px}
+.v-bau .menu{border-right:14px solid var(--wd);box-shadow:inset -4px 0 0 var(--mt)}
+
+.v-cofre:not(.r-caixa) body{background:var(--en)}
+.v-cofre :is(.pagina,.login){box-shadow:0 0 0 3px var(--mt),0 0 0 5px var(--mt2)}
+.v-cofre .pagina .cartao-cfg{border-top-style:solid;border-top-color:var(--borda)}
+.v-cofre .pagina .linha-p,.v-cofre .menu a{border-bottom-style:solid;border-bottom-color:var(--borda)}
+.v-cofre .menu{background:var(--en);color:var(--ink)}
+.v-cofre .menu a{color:var(--ink);border-bottom-color:var(--en2)}
+.v-cofre .menu a:hover{box-shadow:inset 0 -3px 0 var(--en2)}
+.v-cofre .menu a.on{box-shadow:inset 0 -3px 0 var(--ac)}
+.v-cofre .menu :is(.nota-m,.rodape){color:var(--ink)}
+.v-cofre .menu #bt-tampa{background:var(--mt);color:var(--on);box-shadow:inset 0 1.5px 0 var(--mt3),0 2px 0 var(--mt2)}
+
+.v-caixa:not(.r-caixa) body{background:var(--dentro)}
+.v-caixa:not(.r-caixa) .topo{background:var(--kr);box-shadow:inset 0 -3px 0 var(--kr2),inset 0 -9px 0 var(--kr3),inset 0 -12px 0 var(--kr2);padding-bottom:22px}
+.v-caixa:not(.r-caixa) .topo h1{font-size:33px}
+.v-caixa .menu{border-right:10px solid var(--kr)}
+.v-caixa .pagina::before{content:"";position:absolute;left:50%;top:-9px;width:86px;height:22px;margin-left:-43px;background:var(--fita);opacity:.92;transform:rotate(-2deg)}
+
+/* 1.2.10 A tampa: a cena de abertura */
+.tampa{position:fixed;inset:0;z-index:80;overflow:clip;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.tampa canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tp-bt{position:absolute;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom));width:min(290px,calc(100% - 72px));height:62px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .42s cubic-bezier(.2,1.2,.4,1)}
+.tp-pula{position:absolute;inset:0;width:100%;height:100%}
+.tampa.abrindo .tp-bt{transform:translateY(200px);transition:transform .4s cubic-bezier(.5,-.5,.8,.4)}
+.v-bau .tampa:not(.solta){background:var(--mar)}
+.v-cofre .tampa:not(.solta){background:var(--en2)}
+.v-caixa .tampa:not(.solta){background:var(--chao)}
+.v-bau .tp-bt{border-radius:8px 8px 14px 14px;background:var(--mt);color:var(--on);box-shadow:0 4px 0 var(--mt2),inset 0 0 0 2px rgba(255,255,255,.25);font-size:31px;line-height:1}
+.v-cofre .tp-bt{width:min(244px,calc(100% - 140px));border-radius:4px;background:var(--mt);color:var(--on);box-shadow:inset 0 1.5px 0 var(--mt3),0 3px 0 var(--mt2);font-size:28px;line-height:1}
+.v-caixa .tp-bt{border-radius:6px;background:var(--forte);color:var(--sf);font-size:19px;font-weight:700}
+.tp-bt:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+html[data-tampa] body>:not(.tampa){visibility:hidden}
+
+/* 1.2.11 Escolha do tema em Configurações */
+.op-temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin:2px 0 4px}
+.op-tema{display:flex;flex-direction:column;text-align:left;border-radius:8px;overflow:hidden;background:var(--creme);box-shadow:inset 0 0 0 1.5px var(--borda-campo);font-weight:600;color:var(--texto)}
+.op-tema svg{display:block;width:100%;height:auto}
+.op-tema span{padding:8px 11px 9px}
+.op-tema.on{box-shadow:inset 0 0 0 3px var(--espresso)}
+.op-tema svg{position:relative;z-index:-1}
+.op-tema{position:relative;z-index:0}
+.cartao-cfg h5{margin:16px 0 7px;font-size:14px;font-weight:700}
+.op-cores{display:flex;flex-wrap:wrap;gap:8px}
+.op-cor{display:flex;align-items:center;gap:9px;min-height:44px;padding:6px 13px 6px 7px;border-radius:6px;font-weight:600;font-size:14.5px;color:var(--texto);box-shadow:inset 0 0 0 1.5px var(--borda-campo)}
+.op-cor.on{box-shadow:inset 0 0 0 3px var(--espresso)}
+.op-cor i{flex:none;display:flex;width:34px;height:30px;border-radius:3px;overflow:hidden}
+.op-cor i b{flex:1}
+.op-cor i.met{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(0,0,0,.22)}
+
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -446,25 +1098,29 @@ kbd{font-family:inherit;font-size:12px;font-weight:700;background:var(--creme);b
 <!-- =====================================================================
      2. ESTRUTURA
      ===================================================================== -->
+<div class="dec" id="dec-ceu" aria-hidden="true"></div>
 <div class="veu" id="veu"></div>
 <nav class="menu" id="menu" aria-label="Menu" inert>
-  <div class="marca"><span class="col-ico" style="background:var(--espresso)" data-ico="box"></span>Caixa Pessoal</div>
-  <a href="#caixa" data-rota="caixa"><span data-ico="layout"></span>Caixa</a>
-  <a href="#assinador" data-rota="assinador"><span data-ico="edit"></span>Assinador</a>
-  <a href="#paradas" data-rota="paradas"><span data-ico="clock"></span>Paradas<span class="cont hidden" id="menu-paradas"></span></a>
-  <a href="#arquivados" data-rota="arquivados"><span data-ico="archive"></span>Arquivados</a>
-  <a href="#lixeira" data-rota="lixeira"><span data-ico="trash"></span>Lixeira</a>
-  <a href="#colunas" data-rota="colunas"><span data-ico="columns"></span>Colunas</a>
-  <a href="#ajustes" data-rota="ajustes"><span data-ico="adjust"></span>Configurações</a>
+  <div class="marca"><span class="col-ico" style="background:var(--espresso)" data-ico="box"></span><span id="marca-txt">Caixa Pessoal</span></div>
+  <a href="#caixa" data-rota="caixa"><span data-ico="layout"></span><span class="rot">Caixa</span><span class="nota-m"></span></a>
+  <a href="#assinador" data-rota="assinador"><span data-ico="edit"></span>Assinador<span class="nota-m"></span></a>
+  <a href="#paradas" data-rota="paradas"><span data-ico="clock"></span>Paradas<span class="cont hidden" id="menu-paradas"></span><span class="nota-m"></span></a>
+  <a href="#arquivados" data-rota="arquivados"><span data-ico="archive"></span>Arquivados<span class="nota-m"></span></a>
+  <a href="#lixeira" data-rota="lixeira"><span data-ico="trash"></span>Lixeira<span class="nota-m"></span></a>
+  <a href="#colunas" data-rota="colunas"><span data-ico="columns"></span>Colunas<span class="nota-m"></span></a>
+  <a href="#ajustes" data-rota="ajustes"><span data-ico="adjust"></span>Configurações<span class="nota-m"></span></a>
+  <button id="bt-tampa"></button>
   <div class="rodape" id="modo-txt"></div>
 </nav>
 
 <header class="topo" id="topo">
+  <div class="dec" id="dec-topo" aria-hidden="true"></div>
   <button class="ib" id="bt-menu" aria-label="Abrir menu" data-ico="menu"></button>
   <h1 id="titulo">Caixa</h1>
   <div class="busca hidden" id="busca"><span data-ico="search" data-sm></span><input id="busca-in" aria-label="Buscar em tudo" placeholder="Buscar em tudo…" autocomplete="off"><button class="ib" id="busca-x" aria-label="Fechar busca" data-ico="x"></button></div>
   <button class="ib" id="bt-sel" aria-label="Selecionar vários" title="Selecionar vários (S)" data-ico="checks"></button>
   <button class="ib" id="bt-busca" aria-label="Buscar" title="Buscar (/)" data-ico="search"></button>
+  <nav class="porta" id="porta" aria-label="Painel do cofre"></nav>
 </header>
 
 <div id="estado" role="status"></div>
@@ -473,6 +1129,7 @@ kbd{font-family:inherit;font-size:12px;font-weight:700;background:var(--creme);b
 <div class="barra-sel hidden" id="barra-sel"></div>
 <div class="pilula hidden" id="pilula"></div>
 <input type="file" id="arq-in" multiple class="hidden">
+<div class="tampa hidden" id="tampa"><canvas aria-hidden="true"></canvas><button class="tp-bt" id="tampa-bt"><span></span></button><button class="tp-pula hidden" id="tampa-pula" aria-label="Pular a animação"></button></div>
 
 <script>
 /* =====================================================================
@@ -920,6 +1577,7 @@ function erroLogin(e){
 }
 function telaLogin(sb){
   return new Promise(ok => {
+    Tampa.tirar(); document.documentElement.classList.remove("r-caixa");
     document.getElementById("topo").classList.add("hidden");
     main.innerHTML = `<form class="login" id="f-login"><h2>Caixa Pessoal</h2><p class="sub" style="color:var(--texto-2);margin:0 0 16px">Entre com sua conta</p>
       <div class="campo"><label for="lg-email">E-mail</label><input type="email" id="lg-email" required autocomplete="email"></div>
@@ -1290,12 +1948,13 @@ function irPara(){
   const r = location.hash.replace("#", "");
   E.rota = ROTAS[r] ? r : "caixa";
   document.querySelectorAll(".menu a").forEach(a => a.classList.toggle("on", a.dataset.rota === E.rota));
-  $("#titulo").textContent = ROTAS[E.rota];
+  const raiz = document.documentElement.classList; Object.keys(ROTAS).forEach(k => raiz.toggle("r-" + k, k === E.rota));
+  if(E.rota !== "caixa" && Tampa.fechada) Tampa.tirar();
   document.title = E.rota === "caixa" ? "Caixa Pessoal" : ROTAS[E.rota] + " · Caixa Pessoal";
   $("#bt-busca").classList.toggle("hidden", E.rota !== "caixa");
   $("#bt-sel").classList.toggle("hidden", E.rota !== "caixa");
   if(E.rota !== "caixa"){ fecharBusca(true); sairSelecao(true); }
-  fecharMenu(); desenhar(); window.scrollTo(0, 0);
+  fecharMenu(); Visual.cabecalho(); desenhar(); Visual.decorar(); Visual.vigiar(); Visual.corDaBarra(); window.scrollTo(0, 0); main.scrollTop = 0;
 }
 function desenhar(){
   ({ caixa: () => { if($("#quadro")){ desenharQuadro(); atualizarCaptura(); } else telaCaixa(); }, assinador: telaAssinador, paradas: telaParadas, arquivados: telaArquivados, lixeira: telaLixeira, colunas: telaColunas, ajustes: telaAjustes })[E.rota]();
@@ -1305,7 +1964,7 @@ function atualizarContadorParadas(){
   const n = itensParados().length, b = $("#menu-paradas");
   if(b){ b.textContent = n; b.classList.toggle("hidden", !n); }
 }
-function abrirMenu(){ const m = $("#menu"); m.inert = false; m.classList.add("on"); $("#veu").classList.add("on"); Camadas.abrir(fecharMenu); const a = m.querySelector("a.on") || m.querySelector("a"); if(a) a.focus({ preventScroll: true }); }
+function abrirMenu(){ Visual.notas(); const m = $("#menu"); m.inert = false; m.classList.add("on"); $("#veu").classList.add("on"); Camadas.abrir(fecharMenu); const a = m.querySelector("a.on") || m.querySelector("a"); if(a) a.focus({ preventScroll: true }); }
 function fecharMenu(){
   const m = $("#menu"), foco = m.contains(document.activeElement);
   m.classList.remove("on"); m.inert = true; $("#veu").classList.remove("on"); Camadas.fechou(fecharMenu);
@@ -1322,14 +1981,14 @@ document.querySelectorAll(".menu a").forEach(a => a.onclick = e => {
 });
 const sairBusca = () => fecharBusca();
 const sairSel = () => sairSelecao();
-function abrirBusca(){ $("#busca").classList.remove("hidden"); $("#titulo").classList.add("hidden"); $("#bt-busca").classList.add("hidden"); $("#busca-in").focus(); Camadas.abrir(sairBusca); }
+function abrirBusca(){ document.documentElement.classList.add("buscando"); $("#busca").classList.remove("hidden"); $("#titulo").classList.add("hidden"); $("#bt-busca").classList.add("hidden"); $("#busca-in").focus(); Camadas.abrir(sairBusca); }
 $("#bt-busca").onclick = abrirBusca;
 $("#bt-sel").onclick = () => E.sel ? sairSelecao() : entrarSelecao();
 $("#busca-x").onclick = () => fecharBusca();
 $("#busca-in").oninput = e => { E.busca = e.target.value; desenharQuadro(); };
 $("#busca-in").onkeydown = e => { if(e.key === "Escape"){ fecharBusca(); e.target.blur(); } };
 function fecharBusca(silencioso){
-  Camadas.fechou(sairBusca);
+  Camadas.fechou(sairBusca); document.documentElement.classList.remove("buscando");
   $("#busca").classList.add("hidden"); $("#titulo").classList.remove("hidden");
   if(E.rota === "caixa") $("#bt-busca").classList.remove("hidden");
   if(E.busca){ E.busca = ""; $("#busca-in").value = ""; if(!silencioso) desenharQuadro(); }
@@ -1341,25 +2000,28 @@ function lerPref(k){ try{ return localStorage.getItem(k); }catch(e){ return null
 function gravarPref(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 
 function telaCaixa(){
+  const t = Visual.t;
   main.innerHTML = `
-  <section class="captura${Cap.detalhes ? " detalhes" : ""}" id="cap">
+  <div class="dec" id="dec-main" aria-hidden="true"></div>
+  <section class="captura${Cap.detalhes ? " detalhes" : ""}" id="cap"><div class="dec" id="dec-base" aria-hidden="true"></div><div class="cap-in"><div class="cap-papel">
     <input id="cap-tit" class="cap-extra cap-tit" placeholder="Título (opcional)" aria-label="Título" maxlength="140" autocomplete="off">
-    <textarea id="cap-txt" rows="1" aria-label="O que você quer guardar" placeholder="Cole um link, anote uma ideia ou cole um print…"></textarea>
+    <textarea id="cap-txt" rows="1" aria-label="O que você quer guardar" placeholder="${esc(Visual.cel ? t.campoCel : t.campo)}"></textarea>
     <textarea id="cap-desc" class="cap-extra cap-desc" rows="1" aria-label="Descrição" placeholder="Descrição (opcional)"></textarea>
     <div class="pendentes" id="cap-pend"></div>
-    <div id="cap-aviso"></div>
+    <div id="cap-aviso"></div></div>
     <div class="barra">
       <button class="ib" id="cap-anexo" aria-label="Anexar arquivo ou imagem" title="Anexar arquivo ou imagem" data-ico="clip"></button>
       <button class="ib${Cap.detalhes ? " on" : ""}" id="cap-det" aria-label="Título e descrição" title="Título e descrição" aria-pressed="${Cap.detalhes}" data-ico="titulo"></button>
       <div class="chips" id="cap-chips"></div>
-      <button class="bt pri" id="cap-ok" disabled>${ico("check", 1)}Guardar</button>
-    </div>
+      <button class="bt pri" id="cap-ok" disabled>${Visual.tema === "bau" ? Decor.chaveBau : ico("check", 1)}${t.guardar}</button>
+    </div></div>
   </section>
   <div class="dica" id="dica">Enter guarda · Shift+Enter quebra linha · #tag etiqueta · [ ] cria checklist · <kbd>?</kbd> atalhos</div>
+  <nav id="nav-col" aria-label="Colunas"></nav>
   <div id="faixa-paradas"></div>
   <div class="filtros" id="filtros"></div>
   <div class="resumo" id="resumo" role="status"></div>
-  <div class="quadro" id="quadro"></div>`;
+  <div class="palco" id="palco"><div class="dec" id="dec-fundo" aria-hidden="true"></div><div class="quadro" id="quadro"></div></div>`;
   preencherIcones(main);
   if(matchMedia("(pointer:coarse)").matches) $("#dica").textContent = "Clipe anexa fotos · #tag etiqueta · [ ] cria checklist · segure um card para selecionar";
   const ta = $("#cap-txt"), tit = $("#cap-tit"), desc = $("#cap-desc"), cap = $("#cap");
@@ -1436,16 +2098,16 @@ function atualizarCaptura(){
   const on = chips.querySelector(".chip.on");
   $("#cap").classList.toggle("cheia", !!(tipo || Cap.manual));
   if(on){ const a = chips.getBoundingClientRect(), b = on.getBoundingClientRect(); if(b.left < a.left) chips.scrollLeft += b.left - a.left; else if(b.right > a.right) chips.scrollLeft += b.right - a.right; }
-  $("#cap-ok").disabled = !tipo;
+  $("#cap-ok").disabled = !tipo && !Visual.tema;
   // Aviso de link repetido / contagem de vários links
   const av = $("#cap-aviso"); av.innerHTML = "";
   const varios = tipo === "link" && linksDaCaptura();
   if(varios){
     const rep = varios.filter(l => linkExistente(l.url)).length;
     av.innerHTML = `<div class="aviso-cap">${ico("link", 1)}<span><b>${varios.length} links</b> viram ${varios.length - rep} ${varios.length - rep === 1 ? "item" : "itens"}${rep ? ` · ${rep} já ${rep === 1 ? "está" : "estão"} na caixa e ${rep === 1 ? "será pulado" : "serão pulados"}` : ""}</span></div>`;
-    $("#cap-ok").lastChild.textContent = `Guardar ${varios.length - rep || ""}`.trim();
+    $("#cap-ok").lastChild.textContent = `${Visual.t.guardar} ${varios.length - rep || ""}`.trim();
   } else {
-    $("#cap-ok").lastChild.textContent = "Guardar";
+    $("#cap-ok").lastChild.textContent = Visual.t.guardar;
     const u = tipo === "link" ? extrairUrl(Cap.texto) : null;
     const ex = u && linkExistente(u);
     if(ex){
@@ -1464,7 +2126,7 @@ function limparCaptura(){
   atualizarCaptura();
 }
 async function guardarCaptura(){
-  const tipo = tipoDaCaptura(); if(!tipo) return;
+  const tipo = tipoDaCaptura(); if(!tipo){ $("#cap-txt").focus(); return; }
   const destino = colunaPor(Cap.colId) || colunaDestino(tipo);
   if(!destino){ aviso("Crie uma coluna primeiro."); return; }
   const principal = extrairTags(Cap.texto), descricao = extrairTags(Cap.desc);
@@ -1546,11 +2208,12 @@ async function guardarCaptura(){
     const c = colunaPor(novos[0].colId), onde = c ? c.nome : "sua caixa";
     // Só diz "guardado" depois da resposta do servidor
     const chegou = await Promise.race([Promise.all(envios).then(r => r.every(Boolean)), espera(6000).then(() => false)]);
-    const txt = !chegou ? `Em ${onde}, só neste aparelho por enquanto` : novos.length > 1 ? `${novos.length} itens guardados em ${onde}` : `Guardado em ${onde}`;
+    const txt = !chegou ? `Em ${onde}, só neste aparelho por enquanto` : novos.length > 1 ? `${novos.length} itens ${Visual.t.guardados} em ${onde}` : `${Visual.t.guardado} em ${onde}`;
     aviso(txt + (pulados ? ` · ${pulados} ${pulados === 1 ? "repetido pulado" : "repetidos pulados"}` : ""), novos.length === 1 ? { txt: "Abrir", fn: () => abrirItem(novos[0]) } : null);
   } else if(pulados){ aviso(pulados === 1 ? "Esse link já estava na caixa" : "Todos esses links já estavam na caixa"); }
 }
 function destacarColuna(id, piscar){
+  if(Visual.destacar(id)) return;
   const el = document.querySelector(`.coluna[data-id="${id}"]`);
   if(!el) return;
   el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest", inline: "nearest" });
@@ -1559,7 +2222,8 @@ function destacarColuna(id, piscar){
 
 /* Colar print em qualquer lugar da caixa */
 document.addEventListener("paste", e => {
-  if(E.rota !== "caixa" || document.querySelector(".janela-fundo")) return;
+  if(E.rota !== "caixa" || document.querySelector(".janela-fundo") || Tampa.tocando) return;
+  if(Tampa.fechada) Tampa.tirar();   // colar abre a tampa na hora
   const arqs = [...(e.clipboardData && e.clipboardData.files || [])];
   if(arqs.length){
     e.preventDefault();
@@ -1573,7 +2237,7 @@ document.addEventListener("paste", e => {
 });
 /* Soltar arquivo em qualquer lugar da caixa */
 document.addEventListener("dragover", e => { if(E.rota === "caixa" && temArquivos(e)) e.preventDefault(); });
-document.addEventListener("drop", e => { if(E.rota === "caixa" && temArquivos(e)){ e.preventDefault(); adicionarArquivos(e.dataTransfer.files); } });
+document.addEventListener("drop", e => { if(E.rota === "caixa" && temArquivos(e)){ e.preventDefault(); if(Tampa.fechada) Tampa.tirar(); adicionarArquivos(e.dataTransfer.files); } });
 
 function desenharFiltros(){
   const f = $("#filtros"); if(!f) return;
@@ -1591,29 +2255,29 @@ function desenharFaixaParadas(){
 }
 function desenharQuadro(){
   const q = $("#quadro"); if(!q) return;
-  desenharFiltros(); desenharFaixaParadas();
+  desenharFiltros(); desenharFaixaParadas(); Visual.nums = null;
   q.classList.toggle("selecionando", !!E.sel);
   const todas = colunasVisiveis(), filtrando = !!(E.busca || E.tag);
   // Buscando ou filtrando, só ficam as colunas com resultado
   const cols = filtrando ? todas.filter(c => itensDa(c.id).length) : todas;
   const antes = { x: q.scrollLeft, y: {} };
-  q.querySelectorAll(".col-lista").forEach(l => antes.y[l.dataset.col] = l.scrollTop);
+  q.querySelectorAll(".col-lista").forEach(l => antes.y[l.dataset.col] = l.scrollTop || l.parentNode.scrollTop); antes.t = q.scrollTop;
   q.classList.toggle("ajusta", cols.length <= 4 && !filtrando);
   const res = $("#resumo"), achou = cols.reduce((n, c) => n + itensDa(c.id).length, 0), alvo = [E.busca && `“${E.busca}”`, E.tag && `#${E.tag}`].filter(Boolean).join(" em ");
   res.innerHTML = filtrando && todas.length ? `<span>${achou ? `<b>${achou}</b> ${achou === 1 ? "resultado" : "resultados"} para ${esc(alvo)}` : `Nada encontrado para ${esc(alvo)}`}</span><button class="bt sec pq" id="res-x">Limpar</button>` : "";
   if($("#res-x")) $("#res-x").onclick = () => { E.tag = null; if(E.busca) fecharBusca(); else desenharQuadro(); };
-  if(todas.length && !cols.length){ q.innerHTML = ""; atualizarBarraSel(); return; }
-  if(!cols.length){ q.innerHTML = `<div class="vazio" style="flex:1">Nenhuma coluna visível. <a href="#colunas">Criar ou mostrar colunas</a></div>`; return; }
-  q.innerHTML = cols.map(c => {
+  if(todas.length && !cols.length){ q.innerHTML = ""; Visual.quadro(q, []); atualizarBarraSel(); return; }
+  if(!cols.length){ q.innerHTML = `<div class="vazio" style="flex:1">Nenhuma coluna visível. <a href="#colunas">Criar ou mostrar colunas</a></div>`; Visual.quadro(q, []); return; }
+  q.innerHTML = cols.map((c, k) => {
     const its = itensDa(c.id);
-    return `<section class="coluna" data-id="${c.id}">
-      <div class="col-topo">
+    return `<section class="coluna" data-id="${c.id}" style="--k:${k}">
+      ${Visual.tema ? Visual.topoColuna(c, its.length) : `<div class="col-topo">
         <span class="col-ico" style="background:${c.cor}">${ico(c.icone, 1)}</span>
         <h3 title="${esc(c.nome)}">${esc(c.nome)}</h3><span class="n">${its.length}</span>
         <button class="ib" data-acao="add" aria-label="Adicionar em ${esc(c.nome)}">${ico("plus", 1)}</button>
         <button class="ib" data-acao="cfg" aria-label="Editar coluna">${ico("dots", 1)}</button>
-      </div>
-      <div class="col-lista v-${c.visual || "cartoes"}" data-col="${c.id}">${its.length ? its.map(i => cartao(i, c)).join("") : `<div class="vazio" style="grid-column:1/-1">${textoVazio(c)}</div>`}</div>
+      </div>`}
+      <div class="col-lista v-${c.visual || "cartoes"}" data-col="${c.id}">${Visual.faixaColuna(c)}${its.length ? its.map(i => cartao(i, c)).join("") : `<div class="vazio" style="grid-column:1/-1">${textoVazio(c)}</div>`}${Visual.gavetas(c, its.length)}</div>
     </section>`;
   }).join("");
   q.querySelectorAll(".coluna").forEach(el => {
@@ -1625,7 +2289,9 @@ function desenharQuadro(){
   ligarArrastar(q);
   carregarImagens(q);
   q.scrollLeft = antes.x;
-  q.querySelectorAll(".col-lista").forEach(l => { if(antes.y[l.dataset.col]) l.scrollTop = antes.y[l.dataset.col]; });
+  Visual.quadro(q, cols);
+  q.querySelectorAll(".col-lista").forEach(l => { const y = antes.y[l.dataset.col]; if(y){ l.scrollTop = y; if(Visual.cel) l.parentNode.scrollTop = y; } });
+  if(antes.t) q.scrollTop = antes.t;
   atualizarBarraSel();
 }
 function ligarCartao(el, it){
@@ -1657,6 +2323,7 @@ function alternarFeito(it){
   if(it.feito) aviso("Feito", { txt: "Desfazer", fn: () => { it.feito = false; it.feitoEm = null; salvarItem(it); desenhar(); } });
 }
 function textoVazio(c){
+  if(Visual.tema) return Visual.vazio(c);
   return { link: "Cole um link na caixa acima", arquivo: "Solte PDFs e documentos aqui em cima", imagem: "Cole um print (Ctrl+V) ou anexe uma foto", texto: "Escreva uma ideia lá em cima", nenhum: "Use o + para guardar algo aqui" }[c.destino] || "Vazio";
 }
 function icoTipo(i){ return ({ imagem:"photo", arquivo:"file", link:"link", texto:"bulb" })[tipoConteudo(i)]; }
@@ -1723,7 +2390,7 @@ function cartao(i, c){
   const rod = chipAgenda(i) + (i.tags||[]).map(tg => `<span class="tag">#${esc(tg)}</span>`).join("") + (i.sensivel && !oculto ? `<span class="tag">${ico("lock", 1)}</span>` : "");
   if(c && c.tarefas) corpo = `<div class="linha-tarefa"><button class="ck-feito${i.feito ? " ok" : ""}" aria-label="${i.feito ? "Desmarcar" : "Marcar como feito"}">${ico("check", 1)}</button><div class="corpo">${corpo}</div></div>`;
   if(oculto) corpo = `<div class="corpo-sens">${corpo}</div>`;
-  return `<article class="${classes.join(" ")}" data-id="${i.id}" draggable="true" tabindex="0">${marcaSel}${veuSens}${i.fixado ? `<span class="fixo" title="Fixado">${ico("pin", 1)}</span>` : ""}${corpo}<div class="rodape-c">${rod}</div></article>`;
+  return `<article class="${classes.join(" ")}" data-id="${i.id}" draggable="true" tabindex="0">${marcaSel}${veuSens}${i.fixado ? `<span class="fixo" title="Fixado">${ico("pin", 1)}</span>` : ""}<div class="c-corpo">${corpo}</div><div class="rodape-c"${Visual.tema === "cofre" ? ` data-n="${Visual.numero(i)}"` : ""}>${rod}</div>${Visual.tema === "cofre" && t !== "link" && !(c && c.tarefas) ? Decor.fechadura : ""}</article>`;
 }
 /* Capa do card: 1 imagem inteira; 2, 3 ou 4+ em mosaico (com "+N" quando passa de 4) */
 function galeriaCartao(ims, alt){
@@ -2214,7 +2881,7 @@ function atualizarBarraSel(){
     ${n ? `<button data-s="mover">${ico("columns")}<span>Mover</span></button><button data-s="tags">${ico("tag")}<span>Tags</span></button><button data-s="arq">${ico("archive")}<span>Arquivar</span></button><button data-s="del">${ico("trash")}<span>Excluir</span></button>` : ""}`;
   const on = (k, fn) => { const x = b.querySelector(`[data-s="${k}"]`); if(x) x.onclick = fn; };
   on("x", () => sairSelecao());
-  on("todos", () => { document.querySelectorAll(".quadro .cartao[data-id]").forEach(c => E.sel.add(c.dataset.id)); desenharQuadro(); });
+  on("todos", () => { document.querySelectorAll((Visual.cel || E.foco ? ".coluna.ativa" : ".quadro") + " .cartao[data-id]").forEach(c => E.sel.add(c.dataset.id)); desenharQuadro(); });
   on("del", () => paraLixeira(selecionados()));
   on("arq", () => {
     const its = selecionados(); its.forEach(i => { i.arquivado = true; salvarItem(i); }); sairSelecao();
@@ -2253,11 +2920,9 @@ function atualizarBarraSel(){
 function telaAjustes(){
   const n = E.itens.length, comArq = E.itens.filter(i => arquivosDe(i).length).length;
   const pend = Leitor.disponivel() ? Leitor.pendentes().length : 0;
-  const tema = Tema.atual();
   main.innerHTML = `<div class="pagina"><p class="sub">${esc(Store.nome)}${Store.id === "supabase" && Store.email ? `, como ${esc(Store.email)}` : ""}.</p>
     ${Instalar.cartao()}
-    <div class="cartao-cfg"><h4>Aparência</h4><p>O modo escuro “café torrado” vale para este aparelho.</p>
-      <div class="segm" id="tema">${[["claro","sun","Claro"],["escuro","moon","Escuro"],["auto","adjust","Automático"]].map(([k,i,n]) => `<button data-t="${k}" class="${tema === k ? "on" : ""}">${n}</button>`).join("")}</div></div>
+    ${Visual.cartao()}
     <div class="cartao-cfg"><h4>Ideias paradas</h4>
       <p>Um item de coluna com “Avisar quando parado” conta como parado depois de ficar sem editar, mover ou abrir por:</p>
       <div class="campo" style="max-width:220px"><select id="dias-parada">${[3,5,7,10,14,21,30].map(n => `<option value="${n}"${n === diasParada() ? " selected" : ""}>${n} dias</option>`).join("")}</select></div>
@@ -2281,7 +2946,7 @@ function telaAjustes(){
     await Store.sair(); location.reload();
   };
   Instalar.ligar();
-  main.querySelectorAll("#tema [data-t]").forEach(b => b.onclick = () => { Tema.definir(b.dataset.t); telaAjustes(); });
+  Visual.ligarCartao();
   $("#dias-parada").onchange = e => { salvarMeta({ diasParada: +e.target.value }); atualizarContadorParadas(); aviso("Prazo atualizado"); };
   const lp = $("#ler-pend"); if(lp) lp.onclick = () => { Leitor.pendentes().forEach(i => Leitor.agendar(i)); aviso("Lendo em segundo plano. Pode continuar usando o app."); telaAjustes(); };
   const va = $("#ver-atalhos"); if(va) va.onclick = mostrarAtalhos;
@@ -2401,29 +3066,932 @@ const Instalar = {
 
 
 /* =====================================================================
-   8. TEMA E ATALHOS
+   8. APARÊNCIA E ATALHOS
    ===================================================================== */
+/* 8.0 Claro, escuro ou automático */
 const Tema = {
   atual(){ return lerPref("caixa-tema") || "auto"; },
   aplicar(){
     const t = this.atual();
     const escuro = t === "escuro" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.dataset.tema = escuro ? "escuro" : "claro";
-    const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = escuro ? "#17100B" : "#F5EBDD";
+    Visual.corDaBarra(); if(Tampa.cena) Tampa.cena.redesenhar();
   },
   definir(t){ gravarPref("caixa-tema", t); this.aplicar(); }
 };
 try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => Tema.aplicar()); }catch(e){}
 
+/* 8.3 Cenas de abertura (motor): um 3D pequeno, de cor chapada, desenhado num <canvas>.
+   Cada cena é uma função do tempo; tocar de trás para frente fecha a tampa. As cores vêm do tema. */
+const Cena = (() => {
+  const { PI, sin, cos, tan, min, max, abs, pow, exp, sqrt, round, floor, hypot } = Math, G = PI / 180;
+  const lim = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, x) => a + (b - a) * x;
+  const E = {
+    lin: x => x,
+    io: x => x < .5 ? 4 * x * x * x : 1 - pow(-2 * x + 2, 3) / 2,
+    ioq: x => x < .5 ? 2 * x * x : 1 - pow(-2 * x + 2, 2) / 2,
+    i: x => x * x * x, i2: x => x * x, o: x => 1 - pow(1 - x, 3), o2: x => 1 - (1 - x) * (1 - x),
+    volta: x => 1 + 2.7 * pow(x - 1, 3) + 1.7 * pow(x - 1, 2)
+  };
+  const f = (t, a, b, e = E.io) => e(lim((t - a) / (b - a)));
+  /* [[tempo, valor, curva até o próximo], …] */
+  const chaves = (t, ks) => {
+    if (t <= ks[0][0]) return ks[0][1];
+    for (let i = 1; i < ks.length; i++) if (t <= ks[i][0]) { const a = ks[i - 1], b = ks[i]; return mix(a[1], b[1], (a[2] || E.io)((t - a[0]) / (b[0] - a[0]))); }
+    return ks[ks.length - 1][1];
+  };
+  /* Mola amortecida: sai de 0, passa um pouco de 1 e assenta */
+  const mola = (t, a, dur, bal = 9, am = 5.2) => { const x = max(0, (t - a) / dur); return x <= 0 ? 0 : 1 - exp(-am * x) * cos(bal * x); };
+  const sorte = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+
+  /* ---- cores ---- */
+  const guarda = {};
+  const rgb = h => guarda[h] || (guarda[h] = (() => { if (h[0] === "r") return h.match(/[\d.]+/g).slice(0, 3).map(Number); let s = h.trim().replace("#", ""); if (s.length === 3) s = s.replace(/./g, "$&$&"); return [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16) || 0); })());
+  const junta = v => `rgb(${round(v[0])},${round(v[1])},${round(v[2])})`;
+  const entre = (a, b, x) => { const p = rgb(a), q = rgb(b); return junta(p.map((v, i) => mix(v, q[i], x))); };
+  const tom = (h, k) => k ? entre(h, k < 0 ? "#000000" : "#ffffff", abs(k)) : h;
+  const veu = (h, a) => { const p = rgb(h); return `rgba(${p[0]},${p[1]},${p[2]},${a})`; };
+
+  /* ---- vetores ---- */
+  const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const giraX = ([x, y, z], a) => { const c = cos(a), s = sin(a); return [x, y * c - z * s, y * s + z * c]; };
+  const giraY = ([x, y, z], a) => { const c = cos(a), s = sin(a); return [x * c + z * s, y, -x * s + z * c]; };
+  const giraZ = ([x, y, z], a) => { const c = cos(a), s = sin(a); return [x * c - y * s, x * s + y * c, z]; };
+
+  /* ---- mundo: câmera + pincéis. x para a direita, y para baixo, z para quem olha ---- */
+  function mundo(ctx, o) {
+    const PERTO = 12, [ax, ay, az] = o.alvo || [0, 0, 0];
+    const cy = cos(o.ry * G), sy = sin(o.ry * G), cx = cos(o.rx * G), sx = sin(o.rx * G), cz = cos((o.rz || 0) * G), sz = sin((o.rz || 0) * G);
+    const ver = p => {
+      const x = p[0] - ax, y = p[1] - ay, z = p[2] - az, x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+      return [x1 * cz - y2 * sz, x1 * sz + y2 * cz, o.d - z2];
+    };
+    const tela = v => [o.cx + v[0] * o.F / v[2], o.cy + v[1] * o.F / v[2]];
+    const cortar = vs => {
+      if (vs.every(v => v[2] > PERTO)) return vs;
+      const r = [];
+      vs.forEach((a, i) => {
+        const b = vs[(i + 1) % vs.length], da = a[2] - PERTO, db = b[2] - PERTO;
+        if (da > 0) r.push(a);
+        if (da * db < 0) { const k = da / (da - db); r.push([mix(a[0], b[0], k), mix(a[1], b[1], k), PERTO]); }
+      });
+      return r;
+    };
+    const area = q => q.reduce((s, a, i) => { const b = q[(i + 1) % q.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0);
+    const M = {
+      o, ver, tela,
+      fundo: p => ver(p)[2],
+      ponto: p => { const v = ver(p); return v[2] > PERTO ? [...tela(v), o.F / v[2]] : null; },
+      /* lado: 1 desenha só de frente, -1 só de costas */
+      poli(pts, cor, op = {}) {
+        const v = cortar(pts.map(ver)); if (v.length < 3) return false;
+        const q = v.map(tela); if (op.lado && area(q) * op.lado <= 0) return false;
+        ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+        ctx.fillStyle = cor; ctx.fill();
+        if (!op.seco) { ctx.strokeStyle = op.traco || cor; ctx.lineWidth = op.esp || .9; ctx.stroke(); }
+        return true;
+      },
+      risco(pts, esp, cor, ponta = "round") {
+        const v = pts.map(ver); if (!v.length || v.some(p => p[2] <= PERTO)) return;
+        ctx.beginPath(); v.map(tela).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+        ctx.lineCap = ponta; ctx.lineJoin = "round"; ctx.strokeStyle = cor; ctx.lineWidth = esp * o.F / (v.reduce((s, p) => s + p[2], 0) / v.length); ctx.stroke();
+      },
+      /* círculo no espaço: centro e dois raios perpendiculares */
+      roda(c, u, v, cor, op = {}) {
+        const a = ver(c), b = ver([c[0] + u[0], c[1] + u[1], c[2] + u[2]]), d = ver([c[0] + v[0], c[1] + v[1], c[2] + v[2]]);
+        if (min(a[2], b[2], d[2]) <= PERTO) return;
+        const A = tela(a), B = tela(b), D = tela(d);
+        ctx.save(); ctx.transform(B[0] - A[0], B[1] - A[1], D[0] - A[0], D[1] - A[1], A[0], A[1]); ctx.beginPath(); ctx.arc(0, 0, 1, op.de || 0, op.ate || 2 * PI); if (op.furo) ctx.arc(0, 0, op.furo, 0, 2 * PI, true); ctx.restore();
+        if (op.traco) { ctx.strokeStyle = cor; ctx.lineWidth = op.traco * o.F / a[2]; ctx.stroke(); } else { ctx.fillStyle = cor; ctx.fill(op.furo ? "evenodd" : "nonzero"); }
+      },
+      bola(c, r, cor) { const p = M.ponto(c); if (!p) return; ctx.beginPath(); ctx.arc(p[0], p[1], r * p[2], 0, 2 * PI); ctx.fillStyle = cor; ctx.fill(); },
+      plano(c, u, v) {
+        const n = cruz(u, v), p = (a, b, h = 0) => [c[0] + u[0] * a + v[0] * b + n[0] * h, c[1] + u[1] * a + v[1] * b + n[1] * h, c[2] + u[2] * a + v[2] * b + n[2] * h];
+        const P = {
+          p, n,
+          ret: (a, b, w, h, cor, op) => M.poli([p(a, b), p(a + w, b), p(a + w, b + h), p(a, b + h)], cor, op),
+          forma: (pts, cor, op) => M.poli(pts.map(q => p(q[0], q[1], q[2])), cor, op),
+          circ: (a, b, r, cor, op = {}) => M.roda(p(a, b, op.h), u.map(k => k * r), v.map(k => k * r), cor, op),
+          linha: (a, b, c2, d, esp, cor, h = 0) => M.risco([p(a, b, h), p(c2, d, h)], esp, cor),
+          curva: (pts, esp, cor, h = 0) => M.risco(pts.map(q => p(q[0], q[1], h)), esp, cor),
+          texto(s, a, b, fonte, cor, op = {}) {
+            const A = ver(p(a, b, op.h)), B = ver(p(a + 10, b, op.h)), D = ver(p(a, b + 10, op.h)); if (min(A[2], B[2], D[2]) <= PERTO) return;
+            const q = tela(A), r = tela(B), t = tela(D);
+            ctx.save(); ctx.transform((r[0] - q[0]) / 10, (r[1] - q[1]) / 10, (t[0] - q[0]) / 10, (t[1] - q[1]) / 10, q[0], q[1]); if (op.giro) ctx.rotate(op.giro);
+            ctx.font = fonte; ctx.textAlign = "center"; ctx.textBaseline = op.base || "alphabetic"; ctx.fillStyle = cor; ctx.fillText(s, 0, op.dy || 0); ctx.restore();
+          }
+        };
+        return P;
+      }
+    };
+    return M;
+  }
+  const letreiro = (ctx, s, x, y, tam, fonte, cor, giro = 0) => { ctx.save(); ctx.translate(x, y); ctx.rotate(giro * G); ctx.font = `400 ${tam}px ${fonte}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = cor; ctx.fillText(s, 0, 0); ctx.restore(); };
+  const redondo = (x, y, w, h, r, n = 5) => {
+    const p = [];
+    [[x + w - r, y + r, -90], [x + w - r, y + h - r, 0], [x + r, y + h - r, 90], [x + r, y + r, 180]].forEach(([cx, cy, a]) => { for (let i = 0; i <= n; i++) { const g = (a + 90 * i / n) * G; p.push([cx + r * cos(g), cy + r * sin(g)]); } });
+    return p;
+  };
+
+  /* ================================================================== BAÚ */
+  const Bau = (() => {
+    const W = 250, H = 124, D = 156, R = D / 2, T = 3400, FATIAS = 9, sr = sorte(77);
+    const ESTRELAS = Array.from({ length: 70 }, () => [sr() * 2 - 1, sr(), .7 + sr() * 1.1, sr() * 6]);
+    /* Monte de moedas dentro do baú */
+    const MONTE = (() => {
+      const l = [], ok = (x, z, y, r) => l.every(m => hypot(m.c[0] - x, m.c[2] - z) > r * .95 || abs(m.c[1] - y) > 5);
+      for (let k = 0; k < 2600 && l.length < 150; k++) {
+        const x = (sr() * 2 - 1) * (W / 2 - 24), z = (sr() * 2 - 1) * (R - 24), e = 1 - pow(abs(x) / (W / 2 - 10), 2.2) * .8 - pow(abs(z) / (R - 6), 2.2) * .35, y = -8 - 46 * max(0, e) * (.55 + .45 * sr()), r = 13 + sr() * 3.5;
+        if (ok(x, z, y, r)) { const g = sr() * 6.28, q = .1 + sr() * .34; l.push({ c: [x, y, z], r, n: [sin(q) * cos(g), -cos(q), sin(q) * sin(g)], a: sr() * 6.28, fx: (sr() - .5) * 1.4, v: .7 + sr() * .9 }); }
+      }
+      return l;
+    })();
+    /* Moedas que saltam quando a tampa abre */
+    const SALTO = Array.from({ length: 34 }, (_, i) => ({ t0: 1070 + sr() * 260, x: (sr() * 2 - 1) * 70, z: (sr() * 2 - 1) * 34, vx: (sr() * 2 - 1) * .24, vy: -(.6 + sr() * .5), vz: (sr() - .25) * .22, e: sr() * 6.28, w: (.006 + sr() * .012) * (i % 2 ? 1 : -1), r: 12 + sr() * 4 }));
+    const moeda = (M, C, c, n, r, a = 0) => {
+      let u = cruz(n, abs(n[1]) > .9 ? [1, 0, 0] : [0, 1, 0]); const m = hypot(...u); u = u.map(k => k / m); const v = cruz(n, u);
+      const U = u.map((k, i) => (k * cos(a) + v[i] * sin(a)) * r), V = v.map((k, i) => (k * cos(a) - u[i] * sin(a)) * r);
+      const olho = M.ver(c), topo = M.ver([c[0] + n[0], c[1] + n[1], c[2] + n[2]]), frente = topo[2] < olho[2] ? 1 : -1, e = 3.4 * frente;
+      M.roda([c[0] - n[0] * e, c[1] - n[1] * e, c[2] - n[2] * e], U, V, C.mt2);
+      M.roda([c[0] - n[0] * e * .5, c[1] - n[1] * e * .5, c[2] - n[2] * e * .5], U, V, C.mt2);
+      M.roda(c, U, V, C.mt); M.roda(c, U.map(k => k * .72), V.map(k => k * .72), C.mt3, { traco: r * .13 });
+      const p = (x, y) => [0, 1, 2].map(i => c[i] + U[i] * x + V[i] * y);
+      M.risco([p(-.3, 0), p(.3, 0)], r * .15, C.mt2); M.risco([p(0, -.3), p(0, .3)], r * .15, C.mt2);
+    };
+    const rebite = (P, a, b, C, r = 4, h = 0) => { P.circ(a, b, r, C.mt3, { h }); P.circ(a + r * .22, b + r * .25, r * .7, C.mt, { h }); };
+    const tabuado = (P, w, h, C, esc, bandas) => {
+      const k = c => tom(c, -esc);
+      if (!P.ret(0, 0, w, h, k(C.wd), { lado: 1 })) return;
+      [.33, .66].forEach((q, i) => { const y = h * q; P.ret(0, y, w, 3, k(C.wd2)); P.ret(0, y + 3, w, 1.5, k(C.wd3)); });
+      for (let i = 0; i < 6; i++) { const y = h * (.12 + (i * .173) % .8), x = w * ((i * .37) % .7); P.linha(x, y, x + w * (.1 + (i * .07) % .16), y + (i % 3) - 1, 1.5, k(C.wd2)); }
+      bandas.forEach(x => { P.ret(x, 0, 26, h, k(C.mt2)); P.ret(x + 2.5, 0, 20, h, k(C.mt)); for (let y = 21; y < h - 10; y += 27) rebite(P, x + 12.5, y, C); });
+      [[0, 0, w, 7], [0, h - 7, w, 7], [0, 0, 7, h], [w - 7, 0, 7, h]].forEach(q => P.ret(...q, k(C.mt)));
+      P.curva([[7, 7], [w - 7, 7], [w - 7, h - 7], [7, h - 7], [7, 7]], 1.6, k(C.mt2));
+    };
+    const LUZ = [0, -.78, .62];
+    function ceu(ctx, M, C, vw, vh, t, vivo) {
+      const o = M.o, yh = o.rx > -80 ? o.cy + o.F * tan(o.rx * G) : -9999, x0 = o.cx, k = lim(vw / 390, .9, 1.7), hz = C.hz;
+      ctx.fillStyle = C.mar; ctx.fillRect(0, 0, vw, vh);
+      if (yh > -160 * k) {
+        ctx.fillStyle = C.sky; ctx.fillRect(0, 0, vw, max(0, yh));
+        [[118, 52, .18], [66, 38, .4], [28, 28, .8]].forEach(([y, h, a]) => { ctx.fillStyle = veu(C.hor, a * hz); ctx.fillRect(0, yh - y * k, vw, h * k); });
+        ESTRELAS.forEach(([x, y, r, q]) => { const a = .45 + .4 * sin(vivo * .0016 + q); if (y > .92) return; ctx.globalAlpha = lim(a, .15, .9); ctx.fillStyle = C.lua; ctx.beginPath(); ctx.arc(x0 + x * vw * .55, (yh - 130 * k) * y, r, 0, 7); ctx.fill(); });
+        ctx.globalAlpha = 1;
+        const lx = x0 + min(vw * .27, 335), yh0 = vh * .55 - o.F * tan(13 * G), ly = max(yh0 - 78 * k, 45 * k + 10) + yh - yh0;
+        /* "Baú Pessoal": no celular, acima da lua; em tela larga, entre o navio e a lua */
+        const larga = vw > 700, alto = larga ? yh0 : yh0 - 123 * k;
+        letreiro(ctx, "Baú Pessoal", x0, alto * (larga ? .42 : .6) + yh - yh0, larga ? min(92, yh0 * .5) : min(vw * .165, alto * .5), '"Pirata One","UnifrakturCook",serif', C.lua);
+        ctx.fillStyle = C.lua; ctx.beginPath(); ctx.arc(lx, ly, 45 * k, 0, 7); ctx.fill();
+        /* navio */
+        const nx = x0 - min(vw * .3, 330) - (vivo * .0022) % 60, ny = yh, b = 1.5 * sin(vivo * .0012); ctx.save(); ctx.translate(nx, ny); ctx.scale(k * .95, k * .95); ctx.rotate(b * G); ctx.fillStyle = ctx.strokeStyle = C.mar;
+        ctx.beginPath(); ctx.moveTo(-42, -16); ctx.lineTo(44, -16); ctx.lineTo(31, 4); ctx.lineTo(-30, 4); ctx.fill(); ctx.lineWidth = 3.4; [[-18, -70], [12, -84]].forEach(([x, y]) => { ctx.beginPath(); ctx.moveTo(x, -14); ctx.lineTo(x, y); ctx.stroke(); });
+        ctx.beginPath(); ctx.moveTo(-31, -26); ctx.quadraticCurveTo(-14, -46, -22, -65); ctx.lineTo(-3, -65); ctx.quadraticCurveTo(4, -44, -6, -26); ctx.fill(); ctx.beginPath(); ctx.moveTo(0, -26); ctx.quadraticCurveTo(16, -52, 8, -79); ctx.lineTo(32, -79); ctx.quadraticCurveTo(40, -50, 28, -26); ctx.fill(); ctx.beginPath(); ctx.moveTo(12, -86); ctx.lineTo(28, -81); ctx.lineTo(12, -76); ctx.fill(); ctx.restore();
+        ctx.fillStyle = C.mar; ctx.fillRect(0, yh, vw, vh);
+        /* reflexo da lua */
+        ctx.fillStyle = veu(C.lua, .55 * hz + .12); [0, 1, 2, 3, 4].forEach(i => { const w = (52 - i * 7) * k + 6 * sin(vivo * .002 + i * 1.7); ctx.fillRect(lx - w / 2, yh + (7 + i * 11) * k, w, (3 + i * .5) * k); });
+      }
+      /* ondas, presas ao mar de verdade: acompanham a câmera */
+      [-1500, -1050, -760, -560, -410, -290, 210, 300, 410].forEach((z, i) => {
+        const l = [], q = vivo * .0011 + i * 1.3, n = vw > 700 ? 260 : 110, larg = (340 + abs(z) * 1.5) * (vw > 700 ? 2.6 : 1);
+        for (let j = 0; j <= n; j++) { const x = mix(-larg, larg, j / n); l.push([x, H / 2 + 14 + (3 + abs(z) * .006) * sin(x * (.055 - min(.03, abs(z) * .00003)) + q), z + 8 * sin(q + i)]); }
+        ctx.globalAlpha = .5 * hz + .12; M.risco(l.filter(p => M.fundo(p) > 60), 2.6, C.hor); ctx.globalAlpha = 1;
+      });
+    }
+    function ilha(M, C) {
+      const y = H / 2, P = M.plano([0, y, 0], [1, 0, 0], [0, 0, -1]), areia = entre(C.hor, C.sky, .34 + .3 * (1 - C.hz)), borda = (r, k) => Array.from({ length: 44 }, (_, i) => { const a = i / 44 * 2 * PI, q = 1 + .045 * sin(a * 3 + 1) + .03 * sin(a * 5 + 2.2); return [cos(a) * r * q, sin(a) * r * k * q]; });
+      const A = M.plano([0, y + 9, 0], [1, 0, 0], [0, 0, -1]);
+      A.forma(borda(214, .8), veu(C.lua, .28), { seco: 1 }); A.forma(borda(202, .8), tom(areia, -.28)); P.forma(borda(192, .8), areia);
+      [[-150, -62], [-128, -92], [142, -74], [118, -104], [-20, -138], [40, -130], [160, 20]].forEach(([a, b], i) => P.circ(a, b, 2.4 + i % 3, tom(areia, -.2)));
+      /* sombra comprida, do lado oposto da lua */
+      P.forma([[-W / 2, -R], [W / 2, -R], [W / 2, R], [-W / 2 + 14, R], [-W / 2 - 52, R - 46], [-W / 2 - 52, -R - 34], [-W / 2 + 60, -R - 34]], tom(areia, -.36));
+    }
+    function desenhar(ctx, C, vw, vh, t, vivo) {
+      const k = lim(min(vw / 390, vh / 560), .5, 1.7), F = 780 * k, rev = 2820;
+      const topo = min(H * 0 + F * (R - 8) / (vh / 2), F * (W / 2 - 8) / (vw / 2)) * .96;
+      const tre = t > 880 && t < 1060 ? sin((t - 880) * .11) * 1.7 * (1 - (t - 880) / 180) : 0;
+      const o = {
+        F, cx: vw / 2, cy: vh * chaves(t, [[0, .55], [1900, .57], [2800, .5]]),
+        rx: chaves(t, [[0, -13, E.ioq], [1000, -15, E.ioq], [1950, -33, E.ioq], [2780, -90]]),
+        ry: chaves(t, [[0, -29, E.ioq], [1000, -21, E.ioq], [2000, -9, E.ioq], [2700, 0]]),
+        rz: tre, d: chaves(t, [[0, 850, E.ioq], [780, 800, E.ioq], [1900, 850, E.ioq], [2860, topo, E.lin], [T, topo * .8]]),
+        alvo: [0, chaves(t, [[0, -34], [1900, -46], [2800, -H / 2]]), 0]
+      };
+      const M = mundo(ctx, o);
+      if (t < rev) { ceu(ctx, M, C, vw, vh, t, vivo); ilha(M, C); }
+      const ang = 117 * mola(t, 980, 620, 7.2, 4.6), fi = ang * G;
+      const par = { fr: M.plano([-W / 2, -H / 2, R], [1, 0, 0], [0, 1, 0]), dir: M.plano([W / 2, -H / 2, R], [0, 0, -1], [0, 1, 0]), esq: M.plano([-W / 2, -H / 2, -R], [0, 0, 1], [0, 1, 0]), tras: M.plano([W / 2, -H / 2, -R], [-1, 0, 0], [0, 1, 0]) };
+      const g = 8, aro = (q, c) => M.poli(q, c), y0 = -H / 2, X = W / 2, Z = R, xi = X - g, zi = Z - g;
+      if (t < rev) {
+        /* por dentro */
+        const dentro = (a, b, c) => M.poli([[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], H / 2, b[1]], [a[0], H / 2, a[1]]], c, { lado: -1 });
+        dentro([xi, -zi], [-xi, -zi], tom(C.vel, .05)); dentro([-xi, -zi], [-xi, zi], C.vel2); dentro([xi, zi], [xi, -zi], entre(C.vel2, C.vel, .4)); dentro([-xi, zi], [xi, zi], entre(C.vel2, C.vel, .7));
+        M.poli([[-xi, H / 2 - 2, -zi], [xi, H / 2 - 2, -zi], [xi, H / 2 - 2, zi], [-xi, H / 2 - 2, zi]], C.vel);
+        aro([[-X, y0, -Z], [X, y0, -Z], [xi, y0, -zi], [-xi, y0, -zi]], C.mt); aro([[-X, y0, -Z], [-xi, y0, -zi], [-xi, y0, zi], [-X, y0, Z]], C.mt);
+      }
+      /* monte: das mais fundas às mais próximas; no fim, passam voando pela câmera */
+      if (t > 990) {
+        const l = MONTE.map(m => {
+          if (t < 2700) return { m, c: m.c, n: m.n, p: m.c[1] * -1.2 + M.fundo(m.c) * -.35 };
+          const x = max(0, t - 2700 - hypot(m.c[0], m.c[2]) * .4) / 600, q = x * x * m.v, h = hypot(m.c[0], m.c[2]) + 14;
+          return { m, c: [m.c[0] + m.c[0] / h * q * 420 + m.fx * q * 60, m.c[1] - q * 70, m.c[2] + m.c[2] / h * q * 420], n: giraX(m.n, m.fx * q * 6), p: m.c[1] * -1.2 };
+        });
+        l.sort((a, b) => a.p - b.p).forEach(({ m, c, n }) => moeda(M, C, c, n, m.r, m.a));
+      }
+      if (t >= rev) return;
+      aro([[-X, y0, Z], [X, y0, Z], [xi, y0, zi], [-xi, y0, zi]], C.mt); aro([[X, y0, -Z], [X, y0, Z], [xi, y0, zi], [xi, y0, -zi]], C.mt);
+      tabuado(par.tras, W, H, C, .3, []); tabuado(par.esq, D, H, C, .2, []); tabuado(par.dir, D, H, C, .34, []); tabuado(par.fr, W, H, C, 0, [34, W - 60]);
+      [[0, 0], [1, 0]].forEach(([d]) => { const x = d ? W : 0, s = d ? -1 : 1; par.fr.forma([[x, H - 34], [x, H], [x + 34 * s, H]], C.mt, { traco: C.mt2, esp: 1.2 }); rebite(par.fr, x + 9 * s, H - 9, C, 3.4); });
+      /* luz saindo de dentro */
+      const lz = f(t, 1010, 1300, E.o2) * (1 - f(t, 2050, 2450));
+      if (lz > 0) { const a = M.ponto([-xi, y0, -zi]), b = M.ponto([xi, y0, -zi]); if (a && b) { const h = vh * .9 * lz; [[.2, 1.9], [.17, 1.25]].forEach(([al, ab]) => { ctx.fillStyle = veu(C.mt3, al * lz); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(mix(vw / 2, a[0], ab), a[1] - h); ctx.lineTo(mix(vw / 2, b[0], ab), b[1] - h); ctx.lineTo(b[0], b[1]); ctx.fill(); }); } }
+      /* tampa curva, presa na dobradiça de trás */
+      const G3 = (x, a, r) => { const p = giraX([x, -r * sin(a), r * cos(a) + R], fi); return [p[0], p[1] - H / 2, p[2] - R]; }, passo = PI / FATIAS, ri = R - g, vis = [];
+      for (let i = 0; i < FATIAS; i++) { const a = i * passo, b = a + passo, m = (a + b) / 2; const n = giraX([0, -sin(m), cos(m)], fi), l = -(n[1] * LUZ[1] + n[2] * LUZ[2]); M.poli([G3(-xi, b, ri), G3(xi, b, ri), G3(xi, a, ri), G3(-xi, a, ri)], entre(tom(C.vel2, -.3), C.vel, lim(.35 + l * .6)), { lado: -1 }); }
+      [[xi, -1], [-xi, 1]].forEach(([x, s]) => { const q = Array.from({ length: 19 }, (_, i) => G3(x, i / 18 * PI, ri)); M.poli(s < 0 ? q : q.reverse(), tom(C.vel2, -.12), { lado: -1 }); });
+      const B = (x, z) => { const p = giraX([x, 0, z + R], fi); return [p[0], p[1] - H / 2, p[2] - R]; };
+      if (ang > 4) [[[-X, Z], [X, Z], [xi, zi], [-xi, zi]], [[-X, -Z], [X, -Z], [xi, -zi], [-xi, -zi]], [[-X, -Z], [-xi, -zi], [-xi, zi], [-X, Z]], [[X, -Z], [X, Z], [xi, zi], [xi, -zi]]].forEach(q => aro(q.map(p => B(...p)), C.mt));
+      for (let i = 0; i < FATIAS; i++) {
+        const a = i * passo, b = a + passo, m = (a + b) / 2, n = giraX([0, -sin(m), cos(m)], fi), l = n[1] * LUZ[1] + n[2] * LUZ[2];
+        const cor = l > 0 ? entre(C.wd, C.wd3, l) : entre(C.wd, C.wd2, -l);
+        if (!M.poli([G3(-X, b, R), G3(X, b, R), G3(X, a, R), G3(-X, a, R)], cor, { lado: 1 })) continue;
+        vis.push(i);
+        [-X + 34, X - 60].forEach(x => {
+          M.poli([G3(x, b, R + 1.5), G3(x + 26, b, R + 1.5), G3(x + 26, a, R + 1.5), G3(x, a, R + 1.5)], C.mt2); M.poli([G3(x + 2.5, b, R + 1.8), G3(x + 22.5, b, R + 1.8), G3(x + 22.5, a, R + 1.8), G3(x + 2.5, a, R + 1.8)], l > .2 ? tom(C.mt, l * .12) : tom(C.mt, l * .2 - .04));
+          const q = G3(x + 12.5, m, R + 2.4), v = giraX([0, cos(m), sin(m)], fi); rebite(M.plano(q, [1, 0, 0], v), 0, 0, C);
+        });
+        [-X, X - 7].forEach(x => M.poli([G3(x, b, R + 1), G3(x + 7, b, R + 1), G3(x + 7, a, R + 1), G3(x, a, R + 1)], C.mt));
+      }
+      vis.forEach(i => { if (i) [[-X + 7, -X + 34], [-X + 60, X - 60], [X - 34, X - 7]].forEach(([x, y]) => M.risco([G3(x, i * passo, R + .4), G3(y, i * passo, R + .4)], 2.4, C.wd2, "butt")); });
+      if (vis.includes(0)) M.poli([G3(-X, .09, R + 1), G3(X, .09, R + 1), G3(X, 0, R + 1), G3(-X, 0, R + 1)], C.mt);
+      [[X + .6, 1], [-X - .6, -1]].forEach(([x, s]) => {
+        const arco = r => { const q = Array.from({ length: 25 }, (_, i) => G3(x, i / 24 * PI, r)); return s > 0 ? q : q.reverse(); };
+        if (!M.poli(arco(R + 1.5), C.mt, { lado: 1 })) return;
+        M.poli(arco(R - 7), tom(C.wd, s > 0 ? -.34 : -.2)); [.35, .68].forEach(h => { const w = sqrt(1 - h * h) * (R - 9); const p = z => { const q = giraX([x, -h * (R - 7), z + R], fi); return [q[0], q[1] - H / 2, q[2] - R]; }; M.risco([p(-w), p(w)], 2.4, tom(C.wd2, -.3), "butt"); });
+      });
+      /* fecho e chave */
+      const q0 = 860, cai = max(0, t - q0) / 1000, chao = H / 2 - 6, voo = min(cai, .46), qui = cai > .46 ? min(cai - .46, .26) : 0;
+      let ly = -H / 2 + 26 - (t > q0 ? 120 * voo - 640 * voo * voo : 0), lz2 = R + 3 + (t > q0 ? 175 * voo + 60 * qui : 0); ly = min(ly, chao - 8); if (qui) ly = chao - 8 - 150 * qui * (1 - qui / .26) * 1;
+      const deita = f(cai, .3, .72, E.o), gz = (t > 760 && t < q0 ? sin((t - 760) * .16) * .06 : 0) + (t > q0 ? 1.15 * E.o(lim(cai / .72)) : 0);
+      const uL = giraX(giraZ([1, 0, 0], gz), deita * 82 * G), vL = giraX(giraZ([0, 1, 0], gz), deita * 82 * G), L = M.plano([10 * E.o(lim(cai)), ly, lz2], uL, vL);
+      if (t > q0) { const s = M.plano([10 * E.o(lim(cai)), H / 2 - 1, lz2], [1, 0, 0], [0, 0, -1]); s.circ(0, 0, 30 * lim(cai * 2.4), "rgba(0,0,0,.25)"); }
+      const escudo = [[-36, -40], [36, -40], [36, 12], [22, 26], [0, 34], [-22, 26], [-36, 12]];
+      for (let h = 0; h < 5; h++) L.forma(escudo.map(p => [p[0], p[1], h * 1.6]), C.mt2);
+      L.forma(escudo.map(p => [p[0] * .91, p[1] * .91 - .5, 7]), C.mt); L.curva([[-28, -32], [28, -32]], 2.6, C.mt3, 7);
+      [[-26, -28], [26, -28], [-26, 6], [26, 6]].forEach(p => rebite(L, p[0], p[1], C, 3.6, 7.2));
+      L.circ(0, -13, 9.5, C.on, { h: 7.3 }); L.forma([[-4, -8, 7.3], [4, -8, 7.3], [8, 14, 7.3], [-8, 14, 7.3]], C.on);
+      const ent = f(t, 0, 430, E.o), fun = f(t, 430, 540, E.i2), gk = 90 * f(t, 560, 800, E.volta) * G;
+      if (t > 1) {
+        const z0 = 8 + (1 - ent) * 330 + (1 - fun) * 30, kx = (1 - ent) * 190, ky = -13 + (1 - ent) * 120, dv = [cos(gk + PI / 2), sin(gk + PI / 2)];
+        const K = (a, z) => L.p(kx + dv[0] * a, ky + dv[1] * a, z), tira = (z1, z2, a1, a2, cor) => M.poli([K(a1, z1), K(a2, z1), K(a2, z2), K(a1, z2)], cor, { traco: C.mt2, esp: 1.6 });
+        const zp = z0 - (fun ? 22 * fun : 0);
+        if (zp > 7 || fun < .4) { tira(zp, zp + 8, 0, 15, C.mt3); tira(zp + 12, zp + 18, 0, 11, C.mt3); }
+        M.risco([L.p(kx, ky, max(7, zp)), L.p(kx, ky, zp + 52)], 9.5, C.mt2); M.risco([L.p(kx, ky, max(7, zp)), L.p(kx, ky, zp + 52)], 6, C.mt3);
+        const cz = L.p(kx, ky, zp + 66), e1 = L.n, e2 = [0, 1, 2].map(i => uL[i] * dv[0] + vL[i] * dv[1]);
+        M.roda(cz, e1.map(v => v * 18), e2.map(v => v * 18), C.mt2, { furo: .38 }); M.roda(cz, e1.map(v => v * 16), e2.map(v => v * 16), C.mt3, { furo: .52 });
+      }
+      /* moedas no ar */
+      if (t > 1080) SALTO.forEach(m => {
+        const x = t - m.t0; if (x < 0) return;
+        const c = [m.x + m.vx * x, -H / 2 + 8 + m.vy * x + .00105 * x * x, m.z + m.vz * x]; if (c[1] > H / 2 - 4) { if (t > 2050) return; c[1] = H / 2 - 4; }
+        const no = c[1] >= H / 2 - 4, a = no ? 0 : m.e + m.w * x; if (no && abs(c[0]) < X + 14 && abs(c[2]) < Z + 14) return;
+        if (M.fundo(c) < 150) return; moeda(M, C, c, no ? [0, -1, 0] : [sin(a) * .8, -cos(a), sin(a) * .6 * cos(m.e)].map((v, _, l) => v / hypot(...l)), m.r, m.e);
+      });
+    }
+    return { T, revelar: 2760, desenhar, vivo: true, toques: [540, 800, 1330] };
+  })();
+
+  /* ================================================================ CAIXA */
+  const Caixa = (() => {
+    const W = 230, H = 150, D = 196, X = W / 2, Z = D / 2, Y = H / 2, T = 3000, sr = sorte(41);
+    const FOLHAS = Array.from({ length: 9 }, (_, i) => ({ t0: 1180 + i * 42, x: (sr() * 2 - 1) * 55, z: (sr() * 2 - 1) * 40, vx: (sr() * 2 - 1) * .3 + (i % 2 ? .1 : -.1), vz: sr() * .16, vy: -(.6 + sr() * .3), a: sr() * 6, b: sr() * 6, wa: (sr() - .5) * .01, wb: (sr() - .5) * .012, w: 56 + sr() * 16, h: 40 + sr() * 26, tipo: i % 3 }));
+    /* chapa fina de papelão: uma caixinha de 6 lados, só os visíveis aparecem */
+    const chapa = (M, q, n, e, cima, baixo, borda) => {
+      const s = q.map(p => p.map((v, i) => v + n[i] * e));
+      M.poli(s, cima, { lado: 1 }); M.poli([...q].reverse(), baixo, { lado: 1 });
+      q.forEach((p, i) => { const j = (i + 1) % 4; M.poli([s[j], s[i], p, q[j]], borda, { lado: 1 }); });
+    };
+    function desenhar(ctx, C, vw, vh, t, vivo) {
+      const k = lim(min(vw / 380, vh / 560), .5, 1.7), F = 780 * k, rev = 2700;
+      const fim = min(F * (Z - 6) / (vh / 2), F * (X - 6) / (vw / 2)) * .97;
+      const sopro = t < 1 ? (() => { const q = vivo % 4200; return q > 3500 ? sin((q - 3500) * .05) * 1.5 * sin((q - 3500) / 700 * PI) : 0; })() : 0;
+      const tre = sopro + (t > 640 && t < 860 ? sin((t - 640) * .09) * 1.8 * (1 - (t - 640) / 220) : 0);
+      const M = mundo(ctx, {
+        F, cx: vw / 2, cy: vh * chaves(t, [[0, .54], [1500, .58], [2650, .5]]), rz: tre,
+        rx: chaves(t, [[0, -23, E.ioq], [900, -27, E.ioq], [1700, -44, E.ioq], [2600, -90]]),
+        ry: chaves(t, [[0, -37, E.ioq], [900, -29, E.ioq], [1900, -9, E.ioq], [2550, 0]]),
+        d: chaves(t, [[0, 850, E.ioq], [900, 830, E.ioq], [1650, 960, E.ioq], [2760, fim, E.lin], [T, fim]]),
+        alvo: [0, chaves(t, [[0, 0], [1700, -20], [2650, Y]]), 0]
+      });
+      if (t >= rev) return;
+      const o = M.o, lin = vw > 700 ? .5 : .72, yh = o.rx > -80 ? o.cy + o.F * tan(o.rx * G) * lin : -9999;
+      ctx.fillStyle = C.mi; ctx.fillRect(0, 0, vw, vh); if (yh > 0) { ctx.fillStyle = C.chao; ctx.fillRect(0, 0, vw, yh); }
+      /* "Caixa Pessoal", escrito na parede */
+      const yh0 = vh * .54 - F * tan(23 * G) * lin; if (yh > -vh * .2) letreiro(ctx, "Caixa Pessoal", vw / 2, yh0 * .56 + yh - yh0, min(vw * .155, yh0 * .46, 92), '"Caveat Brush","Segoe Print",cursive', C.ink, -2);
+      /* sombra comprida no chão */
+      const S = M.plano([0, Y, 0], [1, 0, 0], [0, 0, -1]); S.forma([[-X - 108, -Z - 12], [X - 108, -Z - 12], [X, -Z], [X, Z], [-X, Z], [-X - 108, Z - 12]], tom(C.mi, -.11));
+      /* paredes por dentro */
+      const e = 4, xi = X - e, zi = Z - e, dentro = (a, b, c) => M.poli([[a[0], -Y, a[1]], [b[0], -Y, b[1]], [b[0], Y, b[1]], [a[0], Y, a[1]]], c, { lado: -1 });
+      dentro([xi, -zi], [-xi, -zi], C.kr2); dentro([-xi, -zi], [-xi, zi], tom(C.kr2, -.1)); dentro([xi, zi], [xi, -zi], tom(C.kr2, -.05)); dentro([-xi, zi], [xi, zi], tom(C.kr2, -.14));
+      M.poli([[-xi, Y - 1, -zi], [xi, Y - 1, -zi], [xi, Y - 1, zi], [-xi, Y - 1, zi]], C.dentro); M.risco([[-xi, Y - 1, 0], [xi, Y - 1, 0]], 2, tom(C.dentro, -.14));
+      [[[-X, -Z], [X, -Z], [xi, -zi], [-xi, -zi]], [[-X, -Z], [-xi, -zi], [-xi, zi], [-X, Z]], [[-X, Z], [X, Z], [xi, zi], [-xi, zi]], [[X, -Z], [X, Z], [xi, zi], [xi, -zi]]].forEach(q => M.poli(q.map(p => [p[0], -Y, p[1]]), C.kr3));
+      /* folhas que saltam: as que ainda estão dentro ficam atrás das paredes */
+      const folha = m => {
+        const x = t - m.t0; if (x < 0 || t > 2500) return;
+        const y = -Y + 40 + m.vy * x + .00052 * x * x, a = m.a + m.wa * x, b = m.b + m.wb * x, c = [m.x + m.vx * x, min(y, Y - 3), m.z + m.vz * x], ju = v => giraY(giraX(v, a), b), P = M.plano(c, ju([1, 0, 0]), ju([0, 1, 0])), w = m.w, h = m.h;
+        P.ret(-w / 2, -h / 2, w, h, C.pap, { traco: C.mi2, esp: 1 });
+        if (m.tipo < 2) { P.ret(-w / 2 + 7, -h / 2 + 8, w * .5, 5, C.mi2); [18, 27].forEach((q, i) => q < h - 8 && P.ret(-w / 2 + 7, -h / 2 + q, w * (.72 - i * .16), 3, C.mi)); } else { P.ret(-w / 2 + 6, -h / 2 + 6, w - 12, h - 20, C.mi); P.circ(w / 2 - 17, -h / 2 + 15, 5, C.mi2); }
+      };
+      /* paredes por fora */
+      const fr = M.plano([-X, -Y, Z], [1, 0, 0], [0, 1, 0]), di = M.plano([X, -Y, Z], [0, 0, -1], [0, 1, 0]), es = M.plano([-X, -Y, -Z], [0, 0, 1], [0, 1, 0]), tr = M.plano([X, -Y, -Z], [-1, 0, 0], [0, 1, 0]);
+      tr.ret(0, 0, W, H, C.kr2, { lado: 1 });
+      const setas = P => [66, 122].forEach(x => { P.curva([[x, 122], [x, 92]], 4, C.ink); P.curva([[x - 9, 101], [x, 91], [x + 9, 101]], 4, C.ink); P.curva([[x - 14, 128], [x + 14, 128]], 4, C.ink); });
+      /* fita: sobe pela direita, corre o topo e desce pela esquerda */
+      const L1 = 50, tot = L1 * 2 + W, s = tot * f(t, 30, 700, E.ioq), dirF = L1 - lim(s, 0, L1), esqF = L1 - lim(s - L1 - W, 0, L1), fita = C.fita;
+      if (es.ret(0, 0, D, H, tom(C.kr2, .04), { lado: 1 }) && esqF > 0) es.ret(Z - 17, L1 - esqF, 34, esqF, fita);
+      if (di.ret(0, 0, D, H, C.kr2, { lado: 1 })) { setas(di); if (dirF > 0) { di.forma([[Z - 17, 0], [Z + 17, 0], [Z + 17, dirF], [Z + 11, dirF - (dirF > 8 ? 5 : 0)], [Z + 5, dirF], [Z - 2, dirF - (dirF > 8 ? 5 : 0)], [Z - 9, dirF], [Z - 17, dirF]], tom(fita, -.12)); } }
+      if (fr.ret(0, 0, W, H, C.kr, { lado: 1 })) {
+        const a = -3 * G, u = [cos(a), sin(a), 0], v = [-sin(a), cos(a), 0], Q = M.plano([-X + 26, -Y + 40, Z + .6], u, v);
+        Q.ret(0, 0, 138, 84, C.pap); Q.curva([[5, 5], [133, 5], [133, 79], [5, 79], [5, 5]], 2.2, C.ink); Q.texto("Caixa", 69, 38, '400 33px "Caveat Brush","Segoe Print",cursive', C.ink); Q.texto("Pessoal", 69, 68, '400 33px "Caveat Brush","Segoe Print",cursive', C.ink);
+      }
+      /* abas */
+      const abre = (a, d) => mix(91, -56, mola(t, a, d, 7.4, 4.4)), abas = [
+        { n: "tr", a: abre(890, 560), w: W, p: Z, base: [0, -Y, -Z], gy: 180, cor: C.kr3, maior: 1 }, { n: "es", a: abre(1130, 560), w: D, p: X, base: [-X, -Y, 0], gy: -90, cor: C.kr }, { n: "di", a: abre(1070, 560), w: D, p: X, base: [X, -Y, 0], gy: 90, cor: C.kr }, { n: "fr", a: abre(800, 560), w: W, p: Z, base: [0, -Y, Z], gy: 0, cor: C.kr3, maior: 1 }];
+      const aba = b => {
+        const pt = (x, h) => { const p = giraY(giraX([x, -h, 0], b.a * G), b.gy * G); return [p[0] + b.base[0], p[1] + b.base[1] - (b.maior ? 1.5 : 0), p[2] + b.base[2]]; }, w = b.w / 2 - .5, n = giraY(giraX([0, 0, 1], b.a * G), b.gy * G);
+        const q = [pt(-w, b.p - .5), pt(w, b.p - .5), pt(w, 0), pt(-w, 0)]; chapa(M, q, n, 3.4, b.cor, entre(C.kr, C.kr2, b.maior ? .12 : .3), tom(C.kr2, -.1));
+        const v = M.ver(pt(0, b.p / 2)), u = M.ver(pt(0, b.p / 2).map((c, i) => c + n[i])); M.risco([pt(-w, 7), pt(w, 7)].map(p => p.map((c, i) => c + n[i] * (u[2] < v[2] ? 3.6 : -.3))), 1.6, tom(C.kr2, .04), "butt");
+      };
+      const fechadas = t < 960; if (t > 1180) FOLHAS.forEach(m => t - m.t0 < 120 && folha(m));
+      (fechadas ? [abas[1], abas[2], abas[0], abas[3]] : abas).forEach(aba);
+      /* fita no topo e o rolo que cresce */
+      const x1 = X - lim(s - L1, 0, W), topo = -Y - 5.6;
+      if (x1 > -X) M.poli([[-X, topo, -17], [x1, topo, -17], [x1, topo, 17], [-X, topo, 17]], fita);
+      if (t > 30 && t < 2100) {
+        const r = 5 + 13 * lim(s / tot), sol = max(0, t - 700) / 1000; let c;
+        if (s < L1) c = [X + r, -Y + L1 - s, 0]; else if (s < L1 + W) c = [X - (s - L1), topo - r, 0]; else c = [-X - r, -Y + (s - L1 - W), 0];
+        if (sol > 0) { const y = -Y + L1 - 150 * sol + 700 * sol * sol, lim2 = Y - r; c = [-X - r - 60 * sol - 240 * sol * sol, min(y, lim2), 80 * sol]; }
+        const g = -s / max(6, r) * .9 - sol * 14, n = 16, cil = z => Array.from({ length: n }, (_, i) => { const a = g + i / n * 2 * PI; return [c[0] + cos(a) * r, c[1] + sin(a) * r, c[2] + z]; }), A = cil(17), B = cil(-17);
+        A.forEach((p, i) => { const j = (i + 1) % n; M.poli([B[i], B[j], A[j], p], i % 2 ? tom(fita, -.06) : tom(fita, -.14), { lado: 1 }); }); M.poli(A, fita, { lado: 1 }); M.poli([...B].reverse(), fita, { lado: 1 });
+        const O = z => [.78, .56].forEach(q => M.roda([c[0], c[1], c[2] + z], [r * q, 0, 0], [0, r * q, 0], tom(fita, -.2), { traco: 1.4 })); if (M.ver([c[0], c[1], c[2] + 17])[2] < M.ver([c[0], c[1], c[2] - 17])[2]) { O(17.2); M.roda([c[0], c[1], c[2] + 17.3], [r * .34, 0, 0], [0, r * .34, 0], C.kr3); }
+      }
+      if (t > 1180) FOLHAS.forEach(m => t - m.t0 >= 120 && folha(m));
+    }
+    return { T, revelar: 2560, desenhar, vivo: true, toques: [720, 1010] };
+  })();
+
+  /* ================================================================ COFRE */
+  const Cofre = (() => {
+    const T = 3700;
+    function desenhar(ctx, C, vw, vh, t) {
+      const larga = vw > 760, w = vw - 32, h = vh - 32, FD = 58, F = max(1050, w * 1.75), emp = f(t, 2850, 3650, E.ioq);
+      const o = { F, cx: vw / 2, cy: vh / 2, rx: 0, ry: 0, d: F, alvo: [0, 0, 0] }, M = mundo(ctx, o);
+      const esc = 1 + emp * .32, bx = 16, X = w / 2, Y = h / 2;
+      /* luz do interior: pisca e acende */
+      const luz = t < 2500 ? .86 : t < 2590 ? .2 : t < 2660 ? .8 : t < 2720 ? .12 : t < 2800 ? .55 : 0;
+      const ang = -132 * f(t, 2380, 3420, x => x < .5 ? 2.4 * pow(x, 2.4) * 1.1 : 1 - pow(1 - x, 2.6) * 1.06 > 1 ? 1 : max(0, x < .5 ? 0 : 1 - pow(1 - x, 2.6) * 1.06)) * G, afunda = -9 * f(t, 2270, 2380, E.o2);
+      const giro = -132 * E.io(lim((t - 2380) / 1000)) * G;
+      ctx.save(); ctx.translate(vw / 2, vh / 2); ctx.scale(esc, esc); ctx.translate(-vw / 2, -vh / 2);
+      if (luz > 0) { ctx.fillStyle = `rgba(0,0,0,${luz})`; ctx.fillRect(bx, bx, w, h); }
+      /* batente: quatro lados da espessura da parede */
+      const q = z => { const s = F / (F - z); return [[vw / 2 - X * s, vh / 2 - Y * s], [vw / 2 + X * s, vh / 2 - Y * s], [vw / 2 + X * s, vh / 2 + Y * s], [vw / 2 - X * s, vh / 2 + Y * s]]; }, a = q(0), b = q(-FD * 1.5);
+      if (t > 2280) [[0, 1, -.34], [1, 2, -.22], [2, 3, -.12], [3, 0, -.4]].forEach(([i, j, e]) => { ctx.fillStyle = tom(C.en2, e); ctx.beginPath(); [a[i], a[j], b[j], b[i]].forEach((p, n) => n ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.fill(); });
+      /* moldura */
+      ctx.fillStyle = C.en2; ctx.beginPath(); ctx.rect(-vw, -vh, vw * 3, vh * 3); ctx.rect(bx, bx, w, h); ctx.fill("evenodd"); ctx.strokeStyle = tom(C.en2, -.3); ctx.lineWidth = 2; ctx.strokeRect(bx, bx, w, h);
+      ctx.restore(); if (emp >= 1) return;
+      ctx.save(); ctx.translate(vw / 2, vh / 2); ctx.scale(esc, esc); ctx.translate(-vw / 2, -vh / 2);
+      /* porta: bloco grosso preso na esquerda */
+      const u = giraY([1, 0, 0], giro), nz = giraY([0, 0, 1], giro), fo = afunda;
+      const P = M.plano([-X + nz[0] * fo, -Y, nz[2] * fo], u, [0, 1, 0]), Tq = M.plano(P.p(w, 0, -FD), nz.map(v => -v), [0, 1, 0]);
+      const lat = M.plano(P.p(w, 0, 0), nz.map(v => -v), [0, 1, 0]), ver = M.plano(P.p(w, 0, -FD), u.map(v => -v), [0, 1, 0]);
+      const pinoY = [.18, .48, .78], rec = f(t, 1820, 2240), sai = 24 * (1 - rec);
+      /* pinos entrando na moldura */
+      if (sai > .5 && t < 2300) { pinoY.forEach(y => { P.ret(w - 2, h * y - 12, sai, 24, C.mt2); P.ret(w - 2, h * y - 9, sai, 15, C.mt); }); [.3, .68].forEach(x => { P.ret(w * x - 12, -sai, 24, sai + 2, C.mt2); P.ret(w * x - 9, -sai, 15, sai + 2, C.mt); P.ret(w * x - 12, h - 2, 24, sai, C.mt2); P.ret(w * x - 9, h - 2, 15, sai, C.mt); }); }
+      /* topo da porta e lateral grossa com os pinos recolhidos */
+      if (lat.ret(0, 0, FD, h, tom(C.en2, -.14), { lado: 1 })) { lat.ret(7, 0, 3, h, tom(C.en2, -.36)); lat.ret(FD - 10, 0, 3, h, tom(C.en2, -.36)); pinoY.forEach(y => { lat.circ(FD / 2, h * y, 15, tom(C.mt2, -.2)); lat.circ(FD / 2, h * y, 12, C.mt); lat.circ(FD / 2 - 3, h * y - 3, 4.4, C.mt3); }); }
+      /* verso: a máquina da tranca */
+      if (ver.ret(0, 0, w, h, tom(C.en2, -.06), { lado: 1 })) {
+        ver.curva([...redondo(22, 22, w - 44, h - 44, 20), [w - 42, 22]], 4, tom(C.en2, -.34)); const mx = w / 2, my = h * .44;
+        pinoY.forEach(y => { ver.linha(40, h * y, mx, my, 9, tom(C.mt2, -.2)); ver.linha(40, h * y, mx, my, 5, C.mt); ver.circ(40, h * y, 11, C.mt2); ver.circ(40, h * y, 7, C.mt); }); ver.circ(mx, my, 52, C.mt2); ver.circ(mx, my, 45, C.mt); ver.circ(mx, my, 18, C.mt2); for (let i = 0; i < 8; i++) ver.circ(mx + cos(i * PI / 4) * 32, my + sin(i * PI / 4) * 32, 5, C.mt2);
+      }
+      /* frente */
+      if (P.ret(0, 0, w, h, C.en, { lado: 1 })) {
+        const e = min(w, 520), cx = w / 2;
+        P.curva([...redondo(14, 14, w - 28, h - 28, 20), [w - 34, 14]], 4.5, C.en2); P.curva([...redondo(19, 19, w - 38, h - 38, 17), [w - 36, 19]], 2, C.en3);
+        P.curva([[40, h * .3], [40, 66], [47, 48], [64, 40], [w * .52, 40]], 6.5, C.en3);
+        [[32, 32, .6], [w - 32, 32, -.5], [32, h - 32, .2], [w - 32, h - 32, 1]].forEach(([x, y, g]) => { P.circ(x, y, 9.5, C.mt2); P.circ(x, y - 1, 7.6, C.mt); P.linha(x - 5 * cos(g), y - 5 * sin(g), x + 5 * cos(g), y + 5 * sin(g), 2.6, C.mt2); });
+        const k = larga ? lim(h / 640, .7, 1.25) : lim(min(w / 358, h / 780), .62, 1.15), yn = h * (larga ? .1 : .085), R = 118 * k;
+        /* plaqueta */
+        const pw = 236 * k, ph = 62 * k; P.forma(redondo(cx - pw / 2, yn + 4, pw, ph, 6), C.mt2); P.forma(redondo(cx - pw / 2, yn, pw, ph, 6), C.mt); P.linha(cx - pw / 2 + 6, yn + 2.5, cx + pw / 2 - 6, yn + 2.5, 2, C.mt3); P.texto("Cofre Pessoal", cx, yn + ph / 2, `800 ${38 * k}px "Big Shoulders Display","Arial Narrow",sans-serif`, C.on, { base: "middle", dy: 2 });
+        /* luzes do segredo */
+        const yl = yn + ph + 24 * k, tl = [690, 1230, 1690]; tl.forEach((tt, i) => { const x = cx + (i - 1) * 26 * k, on = t > tt, p = on ? 1 + .9 * (1 - f(t, tt, tt + 260, E.o)) : 1; P.circ(x, yl, 9.5 * k, C.mt2); P.circ(x, yl, 7 * k * (on ? p : 1), on ? C.ac : tom(C.en2, -.25)); if (on) P.circ(x - 2 * k, yl - 2 * k, 2.2 * k, tom(C.ac, .55)); });
+        /* segredo */
+        const dx = larga ? cx - 150 * k : cx, dy = yl + 47 * k + R + (larga ? 26 * k : 0), g = chaves(t, [[0, 0, E.io], [650, -396, E.lin], [672, -391, E.lin], [740, -396, E.io], [1190, -176, E.lin], [1212, -181, E.lin], [1270, -176, E.io], [1660, -290, E.lin], [1680, -286, E.lin], [1720, -290]]) * G;
+        P.circ(dx, dy + 8, R + 9, "rgba(0,0,0,.22)"); for (let i = 0; i <= 14; i++) P.circ(dx, dy, R + 8, C.mt2, { h: i });
+        const hh = 14; P.circ(dx, dy, R + 4, C.mt3, { h: hh }); P.circ(dx, dy, R, C.mt, { h: hh });
+        for (let i = 0; i < 100; i++) { const an = i * 3.6 * G + g, s = sin(an), c = -cos(an), r2 = R - (i % 10 ? i % 5 ? 14 : 19 : 25) * k; P.linha(dx + s * (R - 7 * k), dy + c * (R - 7 * k), dx + s * r2, dy + c * r2, (i % 10 ? 1.3 : 2.7) * k, C.on, hh); }
+        for (let i = 0; i < 10; i++) { const an = i * 36 * G + g; P.texto(String(i * 10), dx + sin(an) * (R - 38 * k), dy - cos(an) * (R - 38 * k), `700 ${19 * k}px "Big Shoulders Display","Arial Narrow",sans-serif`, C.on, { h: hh, giro: an, base: "middle" }); }
+        for (let i = 0; i <= 13; i++) P.circ(dx, dy, R * .56, C.mt2, { h: hh + i }); const h2 = hh + 13; P.circ(dx, dy, R * .53, C.mt, { h: h2 }); for (let i = 0; i < 24; i++) { const an = i * 15 * G + g; P.linha(dx + sin(an) * R * .41, dy - cos(an) * R * .41, dx + sin(an) * R * .5, dy - cos(an) * R * .5, 4.6 * k, C.mt2, h2); }
+        P.circ(dx, dy, R * .36, C.mt2, { h: h2 }); P.circ(dx, dy, R * .335, C.mt3, { h: h2 }); P.linha(dx + sin(g) * R * .12, dy - cos(g) * R * .12, dx + sin(g) * R * .28, dy - cos(g) * R * .28, 6.5 * k, C.ac, h2);
+        P.forma([[dx - 12 * k, dy - R - 27 * k], [dx + 12 * k, dy - R - 27 * k], [dx, dy - R - 11 * k]], C.ac);
+        /* volante: raios e bolas saltados da porta */
+        const vx = larga ? cx + 190 * k : cx, vy = larga ? dy : dy + R + 98 * k, gv = chaves(t, [[1730, 0, x => x < .5 ? 2 * x * x : 1 - pow(-2 * x + 2, 3) / 2], [2260, 500, E.ioq], [2360, 490]]) * G, rv = 64 * k;
+        P.circ(vx, vy + 7, 30 * k, "rgba(0,0,0,.2)"); for (let i = 0; i < 28; i++) P.circ(vx, vy, 19 * k, C.mt2, { h: i });
+        const pts = [0, 1, 2, 3, 4].map(i => { const an = i * 72 * G + gv; return [vx + sin(an) * rv, vy - cos(an) * rv]; }); pts.forEach(p => { P.linha(vx, vy, p[0], p[1], 14 * k, C.mt2, 27); P.linha(vx, vy, p[0], p[1], 8 * k, C.mt, 29); });
+        pts.forEach(p => { M.bola(P.p(p[0], p[1], 28), 15.5 * k, C.mt2); M.bola(P.p(p[0], p[1] - 1.5, 30), 13 * k, C.mt); M.bola(P.p(p[0] - 4 * k, p[1] - 5 * k, 36), 4.4 * k, C.mt3); }); P.circ(vx, vy, 25 * k, C.mt2, { h: 30 }); P.circ(vx, vy - 1.5, 21 * k, C.mt, { h: 32 }); P.circ(vx, vy - 1.5, 10 * k, C.mt3, { h: 33 });
+      }
+      ctx.restore();
+    }
+    return { T, revelar: 2720, desenhar, vivo: false, toques: [650, 1190, 1660, 2240], casa: t => mix(.93, 1, f(t, 2500, 3600, E.ioq)) };
+  })();
+
+  /* ---------------------------------------------------------------- palco */
+  const ROTEIROS = { bau: Bau, caixa: Caixa, cofre: Cofre };
+  const CORES = ["wd", "wd2", "wd3", "vel", "vel2", "sky", "hor", "mar", "lua", "mt", "mt2", "mt3", "on", "kr", "kr2", "kr3", "dentro", "chao", "pap", "ink", "mi", "mi2", "fita", "en", "en2", "en3", "ac"];
+  const calmo = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function montar(raiz, tema) {
+    const cv = raiz.querySelector("canvas"), ctx = cv.getContext("2d"), R = ROTEIROS[tema];
+    let vw = 0, vh = 0, dpr = 1, teto = 2.5, C = {}, t = 0, laco = 0, tocando = null, morto = false, ultimo = 0, parado = false, desde = 0;
+    const lerCores = () => { const s = getComputedStyle(raiz); C = {}; CORES.forEach(k => { const v = s.getPropertyValue("--" + k).trim(); C[k] = /^#/.test(v) ? v : "#888888"; }); C.hz = parseFloat(s.getPropertyValue("--hz")) || 1; };
+    const medir = () => { vw = raiz.clientWidth; vh = raiz.clientHeight; dpr = min(teto, window.devicePixelRatio || 1); const a = round(vw * dpr), b = round(vh * dpr); if (cv.width !== a || cv.height !== b) { cv.width = a; cv.height = b; } };
+    const quadro = agora => { if (!vw || !vh) return; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, vw, vh); R.desenhar(ctx, C, vw, vh, t, calmo() ? 0 : agora); };
+    const redesenhar = () => { if (morto) return; lerCores(); medir(); quadro(performance.now()); };
+    /* parado na tampa: o mar e as estrelas continuam (30 quadros por segundo) */
+    const respirar = agora => { if (morto || tocando || !R.vivo || calmo()) return; desde = desde || agora; if (agora - desde > 40000) return; laco = requestAnimationFrame(respirar); if (document.hidden || parado || agora - ultimo < 32) return; ultimo = agora; quadro(agora); };
+    const tamanho = new ResizeObserver(redesenhar); tamanho.observe(raiz);
+    redesenhar(); laco = requestAnimationFrame(respirar);
+    if (document.fonts && document.fonts.load) document.fonts.load({ bau: '400 60px "Pirata One"', caixa: '400 33px "Caveat Brush"', cofre: '800 38px "Big Shoulders Display"' }[tema]).then(redesenhar).catch(() => {});
+    const casar = (casa, k) => (casa || []).forEach(el => { if (k === null) { el.style.transform = ""; el.style.transformOrigin = ""; return; } const r = el._r3 || (el._r3 = el.getBoundingClientRect()), q = raiz.getBoundingClientRect(), z = q.width / (raiz.clientWidth || 1); el.style.transformOrigin = `${(q.left + q.width / 2 - r.left) / z}px ${(q.top + q.height / 2 - r.top) / z}px`; el.style.transform = `scale(${k})`; });
+    function correr(de, ate, vel, op = {}) {
+      if (tocando) return tocando.p;
+      cancelAnimationFrame(laco); let fim, inicio = null, revelou = false, antes = 0, lento = 0, quadros = 0; const casa = R.casa ? op.casa : null, toques = [...R.toques];
+      const p = new Promise(r => fim = r), sentido = ate > de ? 1 : -1;
+      const passo = agora => {
+        if (morto) return fim();
+        if (inicio === null) inicio = agora;
+        /* aparelho lento: menos resolução em vez de menos quadros */
+        if (antes) { lento += agora - antes; if (++quadros === 8) { if (lento / 8 > 28 && dpr > 1) { teto = max(1, dpr * .7); medir(); } lento = quadros = 0; } } antes = agora;
+        t = tocando.salto ? ate : de + sentido * (agora - inicio) * vel; if ((t - ate) * sentido >= 0) t = ate;
+        if (sentido > 0) while (toques.length && t >= toques[0]) { toques.shift(); if (op.tremer && !tocando.salto) try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} }
+        if (sentido > 0 && !revelou && t >= R.revelar) { revelou = true; if (op.revelar) op.revelar(); }
+        if (casa) casar(casa, R.casa(t)); quadro(agora);
+        if (t === ate) { if (casa) { casar(casa, null); casa.forEach(e => delete e._r3); } tocando = null; desde = 0; if (t === 0) laco = requestAnimationFrame(respirar); fim(); } else laco = requestAnimationFrame(passo);
+      };
+      tocando = { p, salto: false }; laco = requestAnimationFrame(passo); return p;
+    }
+    return {
+      abrir(op = {}) { if (calmo()) { t = R.T; if (op.revelar) op.revelar(); quadro(0); return Promise.resolve(); } return correr(0, R.T, 1, op); },
+      fechar(op = {}) { if (calmo()) { t = 0; redesenhar(); return Promise.resolve(); } t = R.T; quadro(performance.now()); return correr(R.T, 0, 1.9, op); },
+      pular() { if (tocando) tocando.salto = true; }, redesenhar, ir(x) { t = x; quadro(0); }, duracao: R.T, pausar(x) { parado = x; },
+      parar() { morto = true; cancelAnimationFrame(laco); tamanho.disconnect(); }
+    };
+  }
+
+  /* As peças da tela chegam ao lugar quando a câmera entra */
+  function entrar(raiz, tema, alvo) {
+    if (calmo() || !raiz.animate) return;
+    const vem = (l, de, atraso, passo, dur, e) => l.filter(Boolean).slice(0, 24).forEach((el, i) => el.animate([{ transform: de(i) }, { transform: "none" }], { duration: dur, delay: atraso + i * passo, easing: e, fill: "backwards" }));
+    const q = s => s ? [...raiz.querySelectorAll(s)] : [], salta = "cubic-bezier(.2,1.35,.4,1)", vai = "cubic-bezier(.2,.8,.2,1)";
+    vem(q(alvo.topo), () => "translateY(-110%)", 0, 0, 520, vai);
+    vem(q(alvo.base), () => "translateY(110%)", 0, 0, 520, vai);
+    vem(q(alvo.abas), () => tema === "cofre" ? "scale(.4)" : "translateY(-160%)", 180, 45, 420, salta);
+    if (tema === "bau") vem(q(alvo.cards), i => `translateY(${440 + i * 24}px) rotate(${i % 2 ? 16 : -14}deg)`, 150, 60, 680, "cubic-bezier(.2,1.2,.4,1)");
+    if (tema === "cofre") vem(q(alvo.cards), () => "scale(.5)", 80, 45, 460, salta);
+    if (tema === "caixa") vem(q(alvo.cards), i => `translateY(${-520 - i * 34}px) rotate(${i % 2 ? 8 : -9}deg)`, 140, 55, 620, "cubic-bezier(.3,1.15,.5,1)");
+  }
+  return { montar, entrar, calmo };
+})();
+/* 8.1 Temas: Caixa de papelão, Baú pirata, Cofre e Clássico (o café de sempre).
+   A escolha vale para este aparelho. As cores ficam em 1.2 (estilos); aqui estão os nomes,
+   as opções de Configurações, os desenhos de fundo e a navegação entre colunas de cada tema. */
+const TEMAS_APP = {
+  caixa: {
+    nome: "Caixa", titulo: "Caixa Pessoal", menu: "Nas abas da caixa", inicio: "Minha caixa",
+    abrir: "Puxar a fita e abrir", fechar: "Passar a fita e fechar", comecar: "Começar com a caixa fechada",
+    guardar: "Guardar", guardado: "Guardado", guardados: "guardados", vazio: "Nada neste divisor ainda.",
+    campo: "Cole um link, anote uma ideia ou cole um print", campoCel: "Cole um link ou anote uma ideia",
+    rotCor: "Tom do papelão", cores: { papelao: ["Papelão", "#DDBE97", "#EDD9BC", "#B08A62"], areia: ["Areia", "#DFD0B2", "#EEE3CB", "#AF9D79"], palha: ["Palha", "#E6D3A0", "#F3E6C3", "#B6A06A"] },
+    notas: { assinador: "à caneta", paradas: "pegando pó", arquivados: "no armário", lixeira: "na lixeira", colunas: "divisores", itens: "itens" }
+  },
+  bau: {
+    nome: "Baú", titulo: "Baú Pessoal", menu: "Diário de bordo", inicio: "Tudo que guardei",
+    abrir: "Abrir o baú", fechar: "Fechar o baú", comecar: "Começar com o baú fechado",
+    guardar: "Guardar", guardado: "Guardado", guardados: "guardados", vazio: "Nem uma moeda furada aqui.",
+    campo: "Largue aqui um link, uma ideia ou um print", campoCel: "Largue aqui um link ou ideia",
+    rotCor: "Cores do navio", cores: { rum: ["Rum envelhecido", "#7A4422", "#5E1420", "#E08A3C"], caribe: ["Mar do Caribe", "#94693F", "#0C595D", "#F0D08C"], nevoa: ["Névoa da madrugada", "#59655F", "#28404C", "#9DBDB6"], bandeira: ["Bandeira vermelha", "#432A25", "#94191E", "#D9562F"] },
+    rotMetal: "Ferragens", metais: { ouro: ["Ouro", "#E0A93B"], prata: ["Prata", "#B9C0C4"], cobre: ["Cobre", "#D0834F"], ferro: ["Ferro", "#8F9497"] },
+    notas: { assinador: "pena e lacre", paradas: "à deriva", arquivados: "no porão", lixeira: "na prancha", colunas: "divisórias", itens: "itens" }
+  },
+  cofre: {
+    nome: "Cofre", titulo: "Cofre Pessoal", menu: "Painel do cofre", inicio: "Meu cofre",
+    abrir: "Girar e abrir", fechar: "Trancar o cofre", comecar: "Começar com o cofre trancado",
+    guardar: "Depositar", guardado: "Depositado", guardados: "depositados", vazio: "Nenhuma gaveta ocupada.",
+    campo: "Passe pela fenda um link, uma ideia ou um print", campoCel: "Link, ideia ou print",
+    rotCor: "Esmalte da porta", cores: { menta: ["Verde-menta", "#9CC4B2", "#12332A", "#D8432B"], marfim: ["Marfim", "#E6D9B8", "#2B2A22", "#1E6B5C"], ferro: ["Ferro negro", "#2A2B2D", "#F1EFE4", "#E8A33D"], petroleo: ["Petróleo", "#12384A", "#F1EFE4", "#F08A5D"], cobalto: ["Azul-cobalto", "#1F4FA3", "#F3F0E2", "#F2B632"], sinal: ["Vermelho-sinal", "#B92E1B", "#FFF1E0", "#F4C95D"] },
+    rotMetal: "Metal das peças", metais: { cromo: ["Cromo", "#C9CED1"], latao: ["Latão", "#D2A24C"], cobre: ["Cobre", "#CF8A62"], grafite: ["Grafite", "#85898D"] },
+    notas: { assinador: "com testemunha", paradas: "sem visita", arquivados: "no subsolo", lixeira: "para descarte", colunas: "fileiras", itens: "gavetas" }
+  },
+  classico: {
+    nome: "Clássico", titulo: "Caixa", guardar: "Guardar", guardado: "Guardado", guardados: "guardados",
+    campo: "Cole um link, anote uma ideia ou cole um print…", campoCel: "Cole um link, anote uma ideia ou cole um print…"
+  }
+};
+const CELULAR = matchMedia("(max-width:759px)");
+
+/* Desenhos dos temas. Só cor chapada; as cores vêm das variáveis do tema, então trocar de tom não redesenha nada. */
+const Decor = {
+  sorte(s){ return () => (s = (s * 16807) % 2147483647) / 2147483647; },
+  svg(w, h, dentro, extra){ return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" ${extra || ""}>${dentro}</svg>`; },
+  rebites(pts){ return pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="var(--mt3)"/><circle cx="${x + .8}" cy="${y + 1}" r="2.8" fill="var(--mt)"/>`).join(""); },
+  bandas(xs, h, ini){ return xs.map(x => { const p = []; for(let y = ini; y < h - 5; y += 33) p.push([x + 12, y]); return `<rect x="${x}" width="26" height="${h}" fill="var(--mt2)"/><rect x="${x + 2}" width="20" height="${h}" fill="var(--mt)"/>` + this.rebites(p); }).join(""); },
+  /* tampa do baú vista de frente */
+  tampa(w, h, bandas){
+    const c = w * .24, arco = `M6 ${h}V${h * .55}C6 ${h * .16} ${c} 6 ${w / 2} 6S${w - 6} ${h * .16} ${w - 6} ${h * .55}V${h}Z`;
+    let t = ""; for(let y = 48, k = 0; y < h; y += 34, k++){ const s = 26 * (1 - k / 6); t += `<path d="M0 ${y}Q${w / 2} ${y - s} ${w} ${y}" fill="none" stroke="var(--wd2)" stroke-width="3"/><path d="M0 ${y + 3}Q${w / 2} ${y + 3 - s} ${w} ${y + 3}" fill="none" stroke="var(--wd3)" stroke-width="1.5"/>`; }
+    return this.svg(w, h, `<defs><clipPath id="arco-t"><path d="${arco}"/></clipPath></defs><g clip-path="url(#arco-t)"><rect width="${w}" height="${h}" fill="var(--wd)"/>${t}${this.bandas(bandas, h, 34)}<rect y="${h - 30}" width="${w}" height="30" fill="rgba(0,0,0,.26)"/></g><path d="${arco}" fill="none" stroke="var(--mt2)" stroke-width="12"/><path d="${arco}" fill="none" stroke="var(--mt)" stroke-width="7"/>`, 'class="lid"');
+  },
+  /* tábuas da frente */
+  frente(w, h, bandas){
+    let t = ""; for(let y = 52; y < h; y += 46) t += `<rect y="${y}" width="${w}" height="3" fill="var(--wd2)"/><rect y="${y + 3}" width="${w}" height="1.5" fill="var(--wd3)"/>`;
+    for(let k = 0; k < 5; k++) t += `<path d="M${w * k / 5 + 12} ${28 + (k * 47) % Math.max(30, h - 40)}q40 ${k * 3 - 7} 90 0t80 2" fill="none" stroke="var(--wd2)" stroke-width="1.4"/>`;
+    return this.svg(w, h, `<rect width="${w}" height="${h}" fill="var(--wd)"/>${t}${this.bandas(bandas, h, 36)}<rect width="${w}" height="14" fill="var(--mt2)"/><rect width="${w}" height="10" fill="var(--mt)"/><rect width="${w}" height="3" fill="var(--mt3)"/>`);
+  },
+  moedas(w, h){
+    const s = this.sorte(311), l = []; for(let k = 0; k < Math.round(w * (w > 700 ? .15 : .21)); k++){ const x = s() * w, t = Math.abs(x - w / 2) / (w / 2), topo = h * (.12 + .62 * t * t); l.push([topo + 8 + s() * (h - 2 - topo), x, s() * 48 - 24, 12 + s() * 5]); }
+    return this.svg(w, h, l.sort((a, b) => a[0] - b[0]).map(([y, x, a, r]) => `<g transform="translate(${x.toFixed()} ${y.toFixed()}) rotate(${a.toFixed()})"><ellipse cy="3" rx="${r.toFixed(1)}" ry="${(r * .52).toFixed(1)}" fill="var(--mt2)"/><ellipse rx="${r.toFixed(1)}" ry="${(r * .52).toFixed(1)}" fill="var(--mt)"/><ellipse rx="${(r * .66).toFixed(1)}" ry="${(r * .32).toFixed(1)}" fill="none" stroke="var(--mt3)" stroke-width="1.6"/></g>`).join(""));
+  },
+  bussola(s, x, y){
+    const tk = Array.from({ length: 12 }, (_, i) => `<path d="M60 13V${i % 3 ? 20 : 25}" stroke="#33200F" stroke-width="${i % 3 ? 1.4 : 2.4}" transform="rotate(${i * 30} 60 60)"/>`).join("");
+    return `<svg class="bussola" width="${s}" height="${s}" viewBox="0 0 120 120" style="left:${x}px;top:${y}px"><circle cx="60" cy="63" r="56" fill="rgba(0,0,0,.4)"/><circle cx="60" cy="60" r="56" fill="var(--mt2)"/><circle cx="60" cy="59" r="53" fill="var(--mt)"/><path d="M18 44A46 46 0 0 1 60 11" fill="none" stroke="var(--mt3)" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="60" r="47" fill="#F1DFB5"/><path d="M60 26L66 54L94 60L66 66L60 94L54 66L26 60L54 54Z" fill="#C9A668"/>${tk}<g class="agu"><path d="M60 16L68 60H52Z" fill="#B3261C"/><path d="M60 104L68 60H52Z" fill="#33200F"/></g><circle cx="60" cy="60" r="6" fill="var(--mt)" stroke="#33200F" stroke-width="2"/></svg>`;
+  },
+  ceu(w, h, y){
+    const lx = w - Math.max(110, w * .148); let on = "", es = "";
+    for(let k = 0; k < 6; k++){ let d = `M${(k % 2) * 40 - 40} ${y + 24 + k * k * 9 + k * 14}`; for(let x = 0; x < w + 80; x += 80) d += "q20 -9 40 0t40 0"; on += `<path d="${d}" fill="none" stroke="var(--hor)" stroke-width="${1.5 + k * .5}" opacity="${.42 - k * .05}"/>`; }
+    for(let k = 0; k < 26; k++) es += `<circle cx="${(k * k * 53 + k * 97) % w}" cy="${12 + (k * k * 29 + k * 41) % Math.max(20, y * .62)}" r="${1 + (k % 3) * .6}" fill="var(--lua)" opacity=".7"/>`;
+    return this.svg(w, h, `<rect width="${w}" height="${h}" fill="var(--sky)"/><g style="opacity:var(--hz)"><rect y="${y - 110}" width="${w}" height="50" fill="var(--hor)" opacity=".18"/><rect y="${y - 60}" width="${w}" height="34" fill="var(--hor)" opacity=".4"/><rect y="${y - 26}" width="${w}" height="26" fill="var(--hor)" opacity=".8"/></g>${es}<circle cx="${lx}" cy="${y - 52}" r="46" fill="var(--lua)"/><rect y="${y}" width="${w}" height="${h - y}" fill="var(--mar)"/>${on}`);
+  },
+  parafusos(pts){ return pts.map(([x, y]) => `<g transform="translate(${x} ${y}) rotate(${(x * 7 + y * 3) % 180})"><circle r="9" fill="var(--mt2)"/><circle cy="-1" r="7.5" fill="var(--mt)"/><rect x="-6" y="-2" width="12" height="2.6" fill="var(--mt2)"/></g>`).join(""); },
+  /* chapa esmaltada da porta do cofre */
+  chapa(w, h){ return this.svg(w, h, `<rect x="16" y="16" width="${w - 32}" height="${h - 32}" rx="20" fill="none" stroke="var(--en2)" stroke-width="5"/><rect x="18.5" y="18.5" width="${w - 34}" height="${h - 34}" rx="19" fill="none" stroke="var(--en3)" stroke-width="2"/><path d="M38 ${h * .32}V84Q38 38 84 38H${w * .55}" fill="none" stroke="var(--en3)" stroke-width="7" stroke-linecap="round" opacity=".6"/>${this.parafusos([[40, 40], [w - 40, 40], [40, h - 40], [w - 40, h - 40]])}`); },
+  disco(){
+    const R = 100, tk = Array.from({ length: 100 }, (_, i) => `<path d="M0 ${8 - R}V${(i % 10 ? i % 5 ? 14 : 19 : 26) - R}" stroke="var(--on)" stroke-width="${i % 10 ? 1.3 : 2.6}" transform="rotate(${i * 3.6})"/>`).join(""),
+      nm = Array.from({ length: 10 }, (_, i) => `<text y="${42 - R}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--on)" transform="rotate(${i * 36})">${i * 10}</text>`).join(""),
+      sr = Array.from({ length: 24 }, (_, i) => `<rect x="-3" y="-42" width="6" height="13" rx="2" fill="var(--mt2)" transform="rotate(${i * 15})"/>`).join("");
+    return `<svg viewBox="-112 -112 224 224"><circle cy="7" r="106" fill="rgba(0,0,0,.28)"/><circle r="107" fill="var(--mt2)"/><circle r="103" fill="var(--mt3)"/><g class="gira2"><circle r="100" fill="var(--mt)"/>${tk}${nm}<circle r="46" fill="var(--mt2)"/><circle cy="-2" r="43" fill="var(--mt)"/>${sr}<circle r="26" fill="var(--mt2)"/><circle cy="-2" r="24" fill="var(--mt3)"/><rect x="-3.5" y="-22" width="7" height="14" rx="3" fill="var(--ac)"/></g></svg>`;
+  },
+  ponteiro: `<svg class="sg-pont" width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><path d="M2 2H24L13 18Z" fill="var(--ac)"/></svg>`,
+  /* marcas na borda do segredo: cinco por coluna */
+  marcas(){ let t = ""; for(let i = 0; i < 75; i++) t += `<path d="M250 ${i % 5 ? 6 : 4}V${i % 5 ? 12 : 16}" stroke="var(--mt2)" stroke-width="${i % 5 ? 1.6 : 3}" transform="rotate(${i * 4.8 + 12} 250 250)"/>`; return this.svg(500, 500, t, 'aria-hidden="true"'); },
+  fechadura: `<svg class="fch" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--mt2)"/><circle cx="12" cy="11.5" r="9.5" fill="var(--mt)"/><path d="M12 6a3 3 0 0 1 1.5 5.6V17h-3v-5.4A3 3 0 0 1 12 6z" fill="var(--on)"/></svg>`,
+  chaveBau: `<svg width="18" height="26" viewBox="0 0 18 26" aria-hidden="true"><path d="M9 1a7 7 0 0 1 4 12.7L16 25H2L5 13.7A7 7 0 0 1 9 1z" fill="currentColor"/></svg>`,
+  /* miniaturas para Configurações */
+  mini: {
+    caixa: `<svg viewBox="0 0 132 84" aria-hidden="true"><rect width="132" height="84" fill="#F6EDDF"/><path d="M0 50H132V84H0Z" fill="#EFDFC8"/><path d="M24 27L66 14L108 27L66 41Z" fill="#EDD9BC"/><path d="M24 27L66 41V77L24 61Z" fill="#DDBE97"/><path d="M108 27L66 41V77L108 61Z" fill="#C6A177"/><path d="M42 21.400L48 19.500L90 33L84 35Z" fill="#B98A5A"/><path d="M84 35L90 33V45L87 44L84 47Z" fill="#A67747"/><path d="M31 37L55 45V60L31 52Z" fill="#FDF9F3"/><path d="M35 43L51 48.400M35 48L46 51.700" stroke="#3B2416" stroke-width="2"/></svg>`,
+    bau: `<svg viewBox="0 0 132 84" aria-hidden="true"><rect width="132" height="84" fill="#173842"/><rect y="38" width="132" height="10" fill="#E08A3C"/><rect y="48" width="132" height="36" fill="#0E262E"/><circle cx="110" cy="26" r="11" fill="#FFF1C9"/><path d="M28 42V34C28 18 42 14 66 14S104 18 104 34V42Z" fill="#99592C"/><path d="M28 42H104V74H28Z" fill="#7A4422"/><path d="M28 53H104M28 64H104M29 30Q66 25 103 30" stroke="#45230F" stroke-width="2" fill="none"/><path d="M38 17V74M94 17V74" stroke="#E0A93B" stroke-width="8"/><path d="M28 42V34C28 18 42 14 66 14S104 18 104 34V42ZM28 42H104V74H28Z" fill="none" stroke="#E0A93B" stroke-width="3.500"/><path d="M57 37H75V50Q66 57 57 50Z" fill="#FCE59B" stroke="#85560F" stroke-width="1.500"/><circle cx="66" cy="44" r="2.600" fill="#241304"/><path d="M66 44V50" stroke="#241304" stroke-width="2.600"/></svg>`,
+    cofre: `<svg viewBox="0 0 132 84" aria-hidden="true"><rect width="132" height="84" fill="#6B9986"/><rect x="10" y="6" width="112" height="72" rx="3" fill="#9CC4B2"/><rect x="15" y="11" width="102" height="62" rx="7" fill="none" stroke="#6B9986" stroke-width="2.500"/><circle cx="52" cy="43" r="23" fill="#737C82"/><circle cx="52" cy="42" r="21" fill="#C9CED1"/><path d="M52 23V28M52 56V61M33 42H38M66 42H71M38.600 28.600L42 32M65.400 55.400L62 52M65.400 28.600L62 32M38.600 55.400L42 52" stroke="#1B1D1E" stroke-width="2"/><circle cx="52" cy="42" r="8" fill="#fff" stroke="#737C82" stroke-width="2"/><path d="M52 40V36" stroke="#B8321C" stroke-width="2.600"/><g stroke="#737C82" stroke-width="4"><path d="M95 42V29M95 42L107 38M95 42L102.500 53M95 42L87.500 53M95 42L83 38"/></g><g fill="#C9CED1"><circle cx="95" cy="29" r="4"/><circle cx="107" cy="38" r="4"/><circle cx="102.500" cy="53" r="4"/><circle cx="87.500" cy="53" r="4"/><circle cx="83" cy="38" r="4"/><circle cx="95" cy="42" r="6"/></g></svg>`,
+    classico: `<svg viewBox="0 0 132 84" aria-hidden="true"><rect width="132" height="84" fill="#F5EBDD"/><rect x="10" y="9" width="112" height="16" rx="5" fill="#FBF6EF" stroke="#E8D3B9"/><rect x="97" y="12" width="21" height="10" rx="4" fill="#3B2416"/><g fill="#EBDAC4"><rect x="10" y="32" width="34" height="46" rx="5"/><rect x="49" y="32" width="34" height="46" rx="5"/><rect x="88" y="32" width="34" height="46" rx="5"/></g><g fill="#6F4E37"><rect x="14" y="36" width="8" height="7" rx="2"/></g><rect x="53" y="36" width="8" height="7" rx="2" fill="#4F6D7A"/><rect x="92" y="36" width="8" height="7" rx="2" fill="#C68B59"/><g fill="#FBF6EF"><rect x="14" y="47" width="26" height="10" rx="3"/><rect x="14" y="60" width="26" height="13" rx="3"/><rect x="53" y="47" width="26" height="14" rx="3"/><rect x="92" y="47" width="26" height="9" rx="3"/><rect x="92" y="59" width="26" height="9" rx="3"/></g></svg>`
+  }
+};
+
+const Visual = {
+  col: null, cols: [], k: 0, volta: 0, giro: 0, centro: null, pulando: false, nums: null,
+  get tema(){ const c = document.documentElement.classList; return c.contains("v-bau") ? "bau" : c.contains("v-cofre") ? "cofre" : c.contains("v-caixa") ? "caixa" : ""; },
+  get t(){ return TEMAS_APP[this.tema || "classico"]; },
+  get cel(){ return !!this.tema && CELULAR.matches; },
+  escolha(){ const v = lerPref("caixa-visual"); return TEMAS_APP[v] ? v : "caixa"; },
+  opcao(v, qual){ const l = TEMAS_APP[v][qual === "cor" ? "cores" : "metais"]; if(!l) return ""; const x = lerPref(`caixa-${qual}-${v}`); return l[x] ? x : Object.keys(l)[0]; },
+  definir(pref, valor){ gravarPref(pref, valor); this.aplicar(); },
+  aplicar(){
+    const r = document.documentElement, v = this.escolha();
+    r.classList.remove("tem", "v-caixa", "v-bau", "v-cofre");
+    if(v === "classico"){ delete r.dataset.cor; delete r.dataset.metal; }
+    else { r.classList.add("tem", "v-" + v); r.dataset.cor = this.opcao(v, "cor"); r.dataset.metal = this.opcao(v, "metal"); }
+    this.cabecalho(); this.decorar(); this.corDaBarra();
+  },
+  /* Cor da barra de status do celular, igual ao alto da tela */
+  corDaBarra(){
+    const m = document.querySelector('meta[name="theme-color"]'), r = document.documentElement; if(!m) return;
+    const v = n => getComputedStyle(r).getPropertyValue(n).trim();
+    m.content = !this.tema ? (r.dataset.tema === "escuro" ? "#17100B" : "#F5EBDD") : v(Tampa.fechada ? { bau: "--sky", cofre: "--en2", caixa: "--chao" }[this.tema] : "--barra-cor");
+  },
+
+  /* ---- cabeçalho e menu ---- */
+  cabecalho(){
+    const t = this.t, tem = !!this.tema;
+    $("#titulo").textContent = E.rota === "caixa" ? t.titulo : ROTAS[E.rota];
+    $("#marca-txt").textContent = tem ? t.menu : "Caixa Pessoal";
+    document.querySelector('.menu a[data-rota="caixa"] .rot').textContent = tem ? t.inicio : "Caixa";
+    $("#bt-tampa").textContent = t.fechar || "";
+    this.notas(); this.porta();
+  },
+  notas(){
+    if(!this.tema) return;
+    const n = this.t.notas, vivos = E.itens.filter(ativo), arq = vivos.filter(i => i.arquivado).length, lixo = E.itens.length - vivos.length, par = itensParados().length;
+    const l = { caixa: `${vivos.length - arq} ${n.itens}`, assinador: n.assinador, paradas: par ? n.paradas : "nenhuma", arquivados: arq ? `${arq} ${n.arquivados}` : "nenhum", lixeira: lixo ? `${lixo} ${n.lixeira}` : "vazia", colunas: `${E.colunas.length} ${n.colunas}` };
+    document.querySelectorAll(".menu a[data-rota]").forEach(a => { const x = a.querySelector(".nota-m"); if(x) x.textContent = l[a.dataset.rota] || ""; });
+    const p = $("#porta"); if(p) p.querySelectorAll("[data-q]").forEach(b => { b.textContent = { paradas: par || "", arquivados: arq || "", lixeira: lixo || "" }[b.dataset.q]; });
+  },
+  /* Cofre no computador: a porta aberta à esquerda é o menu */
+  porta(){
+    const p = $("#porta"); if(!p) return;
+    if(this.tema !== "cofre"){ p.innerHTML = ""; return; }
+    const li = (r, i, n) => `<a class="pt-l${E.rota === r ? " on" : ""}" href="#${r}">${ico(i)}${n}<b data-q="${r}"></b></a>`;
+    p.innerHTML = `<div class="pt-disco" aria-hidden="true">${Decor.ponteiro}${Decor.disco()}</div><div class="pt-nav">
+      ${E.rota === "caixa" ? `<button class="pt-l" data-p="busca">${ico("search")}Buscar</button><button class="pt-l" data-p="sel">${ico("checks")}Selecionar vários</button>` : li("caixa", "layout", "Voltar às gavetas")}
+      ${li("assinador", "edit", "Assinador")}${li("paradas", "clock", "Paradas")}${li("arquivados", "archive", "Arquivados")}${li("lixeira", "trash", "Lixeira")}${li("colunas", "columns", "Colunas")}${li("ajustes", "adjust", "Configurações")}</div>
+      <button class="pt-tr" data-p="tampa">${esc(this.t.fechar)}</button>`;
+    const on = (k, fn) => { const b = p.querySelector(`[data-p="${k}"]`); if(b) b.onclick = fn; };
+    on("busca", abrirBusca); on("sel", () => $("#bt-sel").click()); on("tampa", () => Tampa.fechar());
+    this.notas();
+  },
+
+  /* ---- cenário: desenhado no tamanho de cada parte da tela ---- */
+  decorar(){
+    const t = this.tema, cx = document.documentElement.classList.contains("r-caixa"), cel = this.cel, topo = $("#topo"), W = innerWidth, H = innerHeight;
+    const por = (sel, chave, html) => { const el = $(sel); if(!el) return; const k = chave ? t + "|" + cel + "|" + chave : ""; if(el.dataset.k === k) return; el.dataset.k = k; el.innerHTML = chave ? html() : ""; };
+    const safe = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0;
+    const w = topo.offsetWidth, h = topo.offsetHeight, cap = $("#cap"), palco = $("#palco"); if(t && !h) return;   // login: sem cabeçalho
+    if(t === "bau" && cx){
+      const lh = h - (cel ? safe : 0), s = Math.round(Math.min(cel ? 152 : 156, lh * .74));
+      por("#dec-topo", w + "x" + h, () => (cel ? `<svg width="${w}" height="${h}" style="position:absolute;inset:0"><g style="opacity:var(--hz)"><rect y="${safe + lh * .28}" width="${w}" height="${lh * .32}" fill="var(--hor)" opacity=".5"/></g></svg>` : "")
+        + `<div style="position:absolute;left:0;top:${cel ? safe : 0}px">${Decor.tampa(w, lh, cel ? [42, w - 68] : [Math.round(w * .123), Math.round(w * .877) - 26])}${Decor.bussola(s, w / 2 - s / 2, lh * .51 - s / 2)}</div>`);
+      if(cap) por("#dec-base", cap.offsetWidth + "x" + cap.offsetHeight, () => { const a = cap.offsetWidth, x = cel ? 16 : Math.max(18, Math.round(a * .129)); return Decor.frente(a, cap.offsetHeight, [x, a - x - 26]); });
+      if(palco) por("#dec-fundo", palco.offsetWidth + "", () => Decor.moedas(palco.offsetWidth, 104));
+      por("#dec-ceu", cel ? "" : W + "x" + H, () => Decor.ceu(W, H, Math.min(150, H * .19)));
+      por("#dec-main", "", 0);
+    } else if(t === "cofre"){
+      por("#dec-topo", matchMedia("(min-width:1100px)").matches ? w + "x" + h : "", () => Decor.chapa(w, h));
+      ["#dec-base", "#dec-fundo", "#dec-ceu", "#dec-main"].forEach(x => por(x, "", 0));
+    } else if(t === "caixa" && cx){
+      por("#dec-topo", "aba", () => cel ? `<i class="aba-p" style="inset:0 0 10px;clip-path:polygon(0 0,100% 0,96% 100%,4% 100%)"></i><i class="onda" style="left:4%;right:4%;bottom:0"></i><i class="fita-p" style="left:calc(50% - 29px);top:0;width:58px;height:calc(var(--sat) + 18px)"></i>`
+        : `<i class="aba-p" style="inset:0 24px 10px;clip-path:polygon(0 0,100% 0,calc(100% - 48px) 100%,48px 100%)"></i><i class="onda" style="left:70px;right:70px;bottom:0"></i>`);
+      por("#dec-base", cel ? "aba" : "", () => `<i class="onda" style="left:4%;right:4%;top:0"></i><i class="aba-p" style="inset:10px 0 0;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%)"></i>`);
+      por("#dec-main", cel ? "" : "lados", () => `<i style="left:0;top:0;bottom:52px;width:72px;background:var(--kr3);clip-path:polygon(0 5%,100% 0,100% 100%,0 95%)"></i><i style="right:0;top:0;bottom:52px;width:72px;background:var(--kr2);clip-path:polygon(100% 5%,0 0,0 100%,100% 95%)"></i><i class="onda" style="left:70px;right:70px;bottom:42px"></i><i class="aba-p" style="left:24px;right:24px;bottom:0;height:42px;clip-path:polygon(48px 0,calc(100% - 48px) 0,100% 100%,0 100%)"></i>`);
+      ["#dec-fundo", "#dec-ceu"].forEach(x => por(x, "", 0));
+    } else ["#dec-topo", "#dec-base", "#dec-fundo", "#dec-ceu", "#dec-main"].forEach(x => por(x, "", 0));
+    this.medirBase();
+  },
+  /* Altura da parte de baixo (captura e segredo), para os avisos aparecerem acima dela */
+  medirBase(){
+    const cap = $("#cap"); let b = 0;
+    if(this.tema && E.rota === "caixa" && cap){ const y = cap.getBoundingClientRect().top; if(y > innerHeight * .45) b = innerHeight - y; }
+    document.documentElement.style.setProperty("--base-h", Math.max(0, Math.round(b)) + "px");
+  },
+  vigiar(){
+    if(!this.olho) this.olho = new ResizeObserver(() => { cancelAnimationFrame(this.qd); this.qd = requestAnimationFrame(() => { this.decorar(); this.agulha(); }); });
+    this.olho.disconnect(); [$("#topo"), $("#cap"), $("#palco")].forEach(x => x && this.olho.observe(x));
+  },
+
+  /* ---- partes do quadro ---- */
+  numero(i){
+    if(!this.nums) this.nums = new Map([...E.itens].sort((a, b) => (a.criadoEm || "").localeCompare(b.criadoEm || "") || a.id.localeCompare(b.id)).map((x, k) => [x.id, String(k + 1).padStart(3, "0")]));
+    return this.nums.get(i.id) || "";
+  },
+  topoColuna(c, n, k){
+    const parada = c.avisarParada && E.itens.some(i => i.colId === c.id && estaParada(i));
+    return `<div class="col-topo"><h3 class="ct"><button class="orelha" data-acao="foco" title="${esc(c.nome)}"><span class="col-ico">${ico(c.icone, 1)}</span><span class="nome">${esc(c.nome)}</span><span class="n">${n}</span></button></h3>
+      <span class="resto"></span><span class="col-acoes"><button class="ib" data-acao="sel" aria-label="Selecionar vários">${ico("checks", 1)}</button><button class="ib" data-acao="add" aria-label="Adicionar em ${esc(c.nome)}">${ico("plus", 1)}</button><button class="ib" data-acao="cfg" aria-label="Editar coluna">${ico("dots", 1)}</button></span></div>`;
+  },
+  faixaColuna(c){
+    if(!this.tema || !c.avisarParada || E.busca) return "";
+    const n = E.itens.filter(i => i.colId === c.id && estaParada(i)).length;
+    return n ? `<a class="faixa-col" href="#paradas">${ico("clock", 1)}${n} ${n === 1 ? "parada" : "paradas"} há mais de ${diasParada()} dias<b>Ver</b></a>` : "";
+  },
+  /* Cofre no celular: gavetas livres até fechar a parede */
+  gavetas(c, n){
+    if(this.tema !== "cofre" || (c.visual || "cartoes") !== "cartoes" || E.busca || E.tag) return "";
+    return `<i class="oca" aria-hidden="true">${Decor.fechadura}</i>`.repeat(Math.max(0, 6 - n) || n % 2);
+  },
+  vazio(c){ return `${esc(this.t.vazio)}<br>${{ link: "Cole um link e guarde.", arquivo: "Anexe um PDF ou documento.", imagem: "Cole ou anexe um print.", texto: "Escreva uma ideia e guarde.", nenhum: "Use o + para guardar algo aqui." }[c.destino] || ""}`; },
+
+  /* ---- navegação entre colunas ---- */
+  indice(){ const k = this.cols.findIndex(c => c.id === this.col); return k < 0 ? 0 : k; },
+  /* Chamada no fim de desenharQuadro */
+  quadro(q, cols){
+    const filtra = !!(E.busca || E.tag), r = document.documentElement;
+    r.classList.toggle("filtrando", filtra);
+    if(!this.tema) return;
+    if(filtra && !this.antes) this.antes = this.col || " "; else if(!filtra && this.antes){ this.col = this.antes.trim() || null; this.antes = null; }
+    this.cols = cols; this.pulando = false;
+    q.style.setProperty("--n", Math.max(1, cols.length));
+    q.classList.toggle("muitas", (cols.length - 1) * 47 > q.clientHeight * .52);   // divisores demais para empilhar: rolam junto
+    if(this.cel || !cols.some(c => c.id === E.foco)) E.foco = null;
+    q.classList.toggle("com-foco", !!E.foco);
+    q.querySelectorAll('[data-acao="foco"]').forEach(b => { const id = b.closest(".coluna").dataset.id; b.onclick = () => this.cel ? this.irColuna(id) : this.focar(id); });
+    q.querySelectorAll('[data-acao="sel"]').forEach(b => { b.onclick = () => E.sel ? sairSelecao() : entrarSelecao(); });
+    this.nav(q);
+    const k = E.foco ? cols.findIndex(c => c.id === E.foco) : this.indice();
+    if(this.cel && this.tema !== "caixa"){
+      this.volta = 0; q.scrollLeft = k * q.clientWidth;
+      if(!q.dataset.ligado){ q.dataset.ligado = "1"; q.addEventListener("scroll", () => this.rolou(q), { passive: true }); }
+    }
+    this.k = -1; this.marcar(k);
+    if(this.tema === "cofre" && this.cel) this.girar(k, true);
+  },
+  /* Abas do baú e segredo do cofre (celular) */
+  nav(q){
+    const nav = $("#nav-col"), l = this.cols; if(!nav) return;
+    const parada = c => c.avisarParada && E.itens.some(i => i.colId === c.id && estaParada(i)) ? '<i class="aviso-aba" title="Tem itens parados"></i>' : "";
+    this.parada = parada;
+    if(this.cel && this.tema === "bau" && l.length){
+      nav.className = "abas" + (l.length > 5 ? " muitas" : "");
+      nav.innerHTML = l.map((c, k) => `<button class="aba" data-k="${k}" title="${esc(c.nome)}">${ico(c.icone)}<span>${esc(c.nome)}</span>${parada(c)}</button>`).join("");
+      nav.querySelectorAll(".aba").forEach(b => b.onclick = () => this.irColuna(l[+b.dataset.k].id));
+    } else if(this.cel && this.tema === "cofre" && l.length){
+      if(!nav.classList.contains("segredo")){
+        nav.className = "segredo";
+        nav.innerHTML = `<div class="sg-roda"></div><div class="sg-gira" id="sg-gira">${Decor.marcas()}<div id="sg-nomes"></div></div>${Decor.ponteiro}<div class="sg-miolo"><strong id="sg-nome"></strong><small id="sg-qtd"></small></div>`;
+        this.ligarSegredo(nav, q);
+      }
+      this.centro = null;
+    } else { nav.className = ""; nav.innerHTML = ""; }
+  },
+  rolou(q){
+    if(this.pulando || !this.cel || !this.cols.length) return;
+    const pos = q.scrollLeft / (q.clientWidth || 1), k = Math.min(this.cols.length - 1, Math.max(0, Math.round(pos)));
+    if(this.tema === "cofre") this.girar(this.volta + pos);
+    if(k !== this.k){ this.col = this.cols[k].id; this.marcar(k); }
+  },
+  /* Marca a coluna da vez: aba, bússola, divisor aberto, nome no miolo do segredo */
+  marcar(k){
+    this.k = k; const c = this.cols[k], q = $("#quadro"); if(!c || !q) return;
+    q.querySelectorAll(".coluna").forEach((el, i) => {
+      const da = i === k, foco = !!E.foco && da; el.classList.toggle("ativa", da); el.classList.toggle("em-foco", foco);
+      const b = el.querySelector(".orelha"); if(!b) return;
+      if(this.cel) this.tema === "caixa" ? b.setAttribute("aria-expanded", da) : b.removeAttribute("aria-expanded");
+      else { b.setAttribute("aria-pressed", foco); b.title = foco ? "Voltar a ver todas as colunas" : `Ver só ${c && this.cols[i].nome}`; }
+    });
+    const nav = $("#nav-col");
+    nav.querySelectorAll(".aba").forEach((b, i) => { b.classList.toggle("on", i === k); i === k ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"); if(i === k && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: b.offsetLeft - nav.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" }); });
+    const nm = $("#sg-nome"); if(nm){ const n = itensDa(c.id).length; nm.textContent = c.nome; $("#sg-qtd").textContent = `${n} ${n === 1 ? "gaveta" : "gavetas"}`; }
+    document.documentElement.style.setProperty("--giro", E.foco ? `${-k * 360 / this.cols.length}deg` : "0deg");
+    this.agulha();
+  },
+  /* A ponta vermelha da bússola aponta para a aba (ou para a coluna aberta sozinha) */
+  agulha(){
+    const b = document.querySelector("#dec-topo .bussola"); if(!b) return;
+    const alvo = this.cel ? document.querySelector(".aba.on") : E.foco ? document.querySelector(".coluna.em-foco .col-topo") : null;
+    let g = 0; if(alvo){ const a = b.getBoundingClientRect(), r = alvo.getBoundingClientRect(); g = 90 + Math.atan2(r.top + r.height / 2 - a.top - a.height / 2, r.left + r.width / 2 - a.left - a.width / 2) * 180 / Math.PI; }
+    document.documentElement.style.setProperty("--agulha", g.toFixed(1) + "deg");
+  },
+  suave(){ return Cena.calmo() ? "instant" : "smooth"; },
+  irColuna(id, ja){
+    const q = $("#quadro"), k = this.cols.findIndex(c => c.id === id); if(!q || k < 0) return;
+    this.col = id;
+    if(this.tema === "caixa"){ if(k === this.k) return; this.marcar(k); q.scrollTop = q.classList.contains("muitas") ? q.querySelectorAll(".col-topo")[k].offsetTop : 0; if(!ja) this.chegar(q.querySelectorAll(".coluna.ativa .cartao"), "translateY(-46px)"); return; }
+    q.scrollTo({ left: k * q.clientWidth, behavior: ja ? "instant" : this.suave() });
+  },
+  focar(id){
+    E.foco = E.foco === id ? null : id; desenharQuadro();
+    this.chegar(document.querySelectorAll(E.foco ? ".coluna.ativa .cartao" : ".quadro .cartao"), this.tema === "cofre" ? "scale(.8)" : "translateY(-26px)");
+  },
+  chegar(lista, de){
+    if(Cena.calmo()) return;
+    [...lista].slice(0, 16).forEach((el, i) => el.animate && el.animate([{ transform: de }, { transform: "none" }], { duration: 300, delay: i * 26, easing: "cubic-bezier(.2,1.3,.4,1)", fill: "backwards" }));
+  },
+  /* true quando o tema já mostrou a coluna do seu jeito */
+  destacar(id){
+    if(!this.tema) return false;
+    if(this.cel){ this.irColuna(id); return true; }
+    if(E.foco && E.foco !== id){ E.foco = id; desenharQuadro(); return true; }
+    return !!E.foco;
+  },
+
+  /* ---- segredo giratório: 24 graus por coluna; os nomes se repetem em volta ---- */
+  girar(g, forca){
+    this.giro = g; const a = $("#sg-gira"); if(!a) return;
+    a.style.transform = `rotate(${(-g * 24).toFixed(2)}deg)`;
+    const c = Math.round(g); if(c !== this.centro || forca) this.rotular(c);
+  },
+  rotular(c){
+    const antes = this.centro; this.centro = c; const n = this.cols.length, mod = k => ((k % n) + n) % n, lado = innerWidth > 460 ? 3 : 2; let h = "";
+    for(let k = c - lado; k <= c + lado; k++){
+      if(n < 3 && (k - this.volta < 0 || k - this.volta >= n)) continue;
+      const col = this.cols[mod(k)];
+      h += `<button class="sg-m${k === c ? " on" : ""}" style="--g:${k * 24}deg" data-k="${k}"${Math.abs(k - c) > 2 ? ' tabindex="-1"' : ""}${k === c ? ' aria-current="true"' : ""}>${ico(col.icone)}<span>${esc(col.nome)}</span>${this.parada(col)}</button>`;
+    }
+    const nm = $("#sg-nomes"); nm.innerHTML = h;
+    nm.querySelectorAll(".sg-m").forEach(b => b.onclick = () => this.girarAte(+b.dataset.k));
+    if(antes !== null && $("#nav-col").classList.contains("solto")) try{ navigator.vibrate && navigator.vibrate(6); }catch(e){}
+  },
+  girarAte(k){
+    const n = this.cols.length, alvo = ((k % n) + n) % n, pos = k - this.volta, q = $("#quadro");
+    if(k === this.centro) return;
+    if(pos >= 0 && pos < n){ this.irColuna(this.cols[alvo].id); return; }
+    // Passou da última para a primeira (ou o contrário): o disco segue em frente e o quadro troca de uma vez
+    const a = $("#sg-gira"), dir = k > this.centro ? 1 : -1;
+    this.volta = k - alvo; this.pulando = true; this.col = this.cols[alvo].id;
+    a.classList.add("salta"); this.girar(k); q.scrollTo({ left: alvo * q.clientWidth, behavior: "instant" }); this.marcar(alvo);
+    this.chegar(q.querySelectorAll(".coluna.ativa :is(.cartao,.oca)"), `translateX(${dir * 90}px)`);
+    setTimeout(() => { this.pulando = false; a.classList.remove("salta"); }, 520);
+  },
+  ligarSegredo(nav, q){
+    let ini = null, girou = 0;
+    nav.addEventListener("pointerdown", e => { if(e.isPrimary && !e.button && !this.pulando) ini = { x: e.clientX, s: q.scrollLeft, id: e.pointerId }; });
+    nav.addEventListener("pointermove", e => {
+      if(!ini) return; const dx = e.clientX - ini.x;
+      if(!ini.andou){ if(Math.abs(dx) < 7) return; ini.andou = true; try{ nav.setPointerCapture(ini.id); }catch(x){} nav.classList.add("solto"); q.classList.add("girando"); }
+      q.scrollLeft = ini.s - dx / 100 * q.clientWidth;   // 100 px na borda = uma coluna
+    });
+    const fim = () => {
+      if(ini && ini.andou){ girou = Date.now(); const w = q.clientWidth; q.scrollTo({ left: Math.round(q.scrollLeft / w) * w, behavior: this.suave() }); setTimeout(() => q.classList.remove("girando"), 380); }
+      ini = null; nav.classList.remove("solto");
+    };
+    nav.addEventListener("pointerup", fim); nav.addEventListener("pointercancel", fim);
+    nav.addEventListener("click", e => { if(Date.now() - girou < 250){ e.stopPropagation(); e.preventDefault(); } }, true);
+  },
+
+  /* ---- Configurações ---- */
+  cartao(){
+    const v = this.escolha(), t = TEMAS_APP[v], modo = Tema.atual(), seg = (id, l, at) => `<div class="segm" id="${id}">${l.map(([k, n]) => `<button data-t="${k}" class="${at === k ? "on" : ""}" aria-pressed="${at === k}">${n}</button>`).join("")}</div>`;
+    const ops = (qual, lista) => `<div class="op-cores" data-op="${qual}">${Object.entries(lista).map(([k, x]) => { const on = k === this.opcao(v, qual); return `<button class="op-cor${on ? " on" : ""}" data-v="${k}" aria-pressed="${on}"><i class="${qual === "metal" ? "met" : ""}"${qual === "metal" ? ` style="background:${x[1]}"` : ""}>${qual === "metal" ? "" : x.slice(1).map(c => `<b style="background:${c}"></b>`).join("")}</i>${esc(x[0])}</button>`; }).join("")}</div>`;
+    return `<div class="cartao-cfg"><h4>Aparência</h4><p>Vale para este aparelho.</p>
+      <div class="op-temas" id="op-temas">${["caixa", "bau", "cofre", "classico"].map(k => `<button class="op-tema${k === v ? " on" : ""}" data-v="${k}" aria-pressed="${k === v}">${Decor.mini[k]}<span>${TEMAS_APP[k].nome}</span></button>`).join("")}</div>
+      ${t.cores ? `<h5>${t.rotCor}</h5>${ops("cor", t.cores)}` : ""}${t.metais ? `<h5>${t.rotMetal}</h5>${ops("metal", t.metais)}` : ""}
+      <h5>Luz</h5>${seg("tema", [["claro", "Claro"], ["escuro", "Escuro"], ["auto", "Automático"]], modo)}
+      ${t.cores ? `<label class="troca" style="margin-top:14px"><input type="checkbox" id="op-tampa"${lerPref("caixa-tampa") === "0" ? "" : " checked"}>${t.comecar}</label>
+      <p style="margin:0 0 10px">A abertura é só visual: ela não pede senha nem protege o que está dentro.</p><button class="bt sec pq" id="op-fechar">${t.fechar}</button>` : ""}</div>`;
+  },
+  ligarCartao(){
+    const v = this.escolha(), refazer = () => { const y = window.scrollY, my = main.scrollTop; telaAjustes(); window.scrollTo(0, y); main.scrollTop = my; };
+    main.querySelectorAll("#op-temas [data-v]").forEach(b => b.onclick = () => { this.definir("caixa-visual", b.dataset.v); refazer(); });
+    main.querySelectorAll("[data-op] [data-v]").forEach(b => b.onclick = () => { this.definir(`caixa-${b.closest("[data-op]").dataset.op}-${v}`, b.dataset.v); refazer(); });
+    main.querySelectorAll("#tema [data-t]").forEach(b => b.onclick = () => { Tema.definir(b.dataset.t); refazer(); });
+    const tp = $("#op-tampa"); if(tp) tp.onchange = () => gravarPref("caixa-tampa", tp.checked ? "1" : "0");
+    const f = $("#op-fechar"); if(f) f.onclick = () => Tampa.fechar();
+  }
+};
+CELULAR.addEventListener("change", () => { if(Visual.tema && E.rota === "caixa" && $("#quadro")) desenharQuadro(); Visual.decorar(); });
+window.addEventListener("resize", () => { cancelAnimationFrame(Visual.qr); Visual.qr = requestAnimationFrame(() => Visual.decorar()); });
+$("#bt-tampa").onclick = () => Tampa.fechar();
+
+/* 8.2 Tampa: a cena de abertura cobre o app ao começar (uma vez por sessão). É só visual. */
+const Tampa = {
+  cena: null, fechada: false, tocando: false,
+  /* Cobre a tela enquanto os dados carregam; "liberar" avisa que já dá para abrir */
+  iniciar(){ this.pronta = new Promise(ok => { this.liberar = ok; }); if(document.documentElement.dataset.tampa){ if(Visual.tema) this.mostrar(); else this.tirar(); } },
+  mostrar(){
+    const el = $("#tampa"), bt = $("#tampa-bt");
+    this.fechada = true; el.classList.remove("hidden", "solta");
+    bt.innerHTML = (Visual.tema === "bau" ? Decor.chaveBau : "") + `<span>${esc(Visual.t.abrir)}</span>`;
+    this.travar(true);
+    if(this.cena) this.cena.parar();
+    this.cena = Cena.montar(el, Visual.tema);
+    delete document.documentElement.dataset.tampa;
+    Visual.corDaBarra();
+  },
+  travar(x){ [$("#topo"), $("#estado"), main].forEach(e => { e.inert = x; }); },
+  casa(){ return [$("#topo"), $("#estado"), main]; },
+  async abrir(){
+    if(!this.cena || this.tocando) return;
+    this.tocando = true; const el = $("#tampa"), cena = this.cena, bt = $("#tampa-bt");
+    let ok = false; this.pronta.then(() => { ok = true; }); await espera(0);
+    if(!ok){ bt.lastChild.textContent = "Só um instante…"; await this.pronta; }
+    if(this.cena !== cena) return;   // saiu daqui enquanto carregava (login, erro ou outra página)
+    el.classList.add("abrindo", "solta"); $("#tampa-pula").classList.remove("hidden");
+    await cena.abrir({ casa: this.casa(), tremer: true, revelar: () => {
+      Visual.corDaBarra();
+      Cena.entrar(document.body, Visual.tema, { topo: Visual.tema === "cofre" && !Visual.cel ? "" : "#topo", base: Visual.cel || Visual.tema === "bau" ? "#cap,.segredo" : "", abas: ".aba,.quadro .orelha", cards: Visual.cel ? ".coluna.ativa .cartao" : ".quadro .cartao" });
+    } });
+    if(this.cena === cena) this.tirar();
+  },
+  tirar(){
+    if(this.cena) this.cena.parar();
+    this.cena = null; this.fechada = this.tocando = false;
+    const el = $("#tampa"); el.classList.add("hidden"); el.classList.remove("abrindo", "solta"); $("#tampa-pula").classList.add("hidden");
+    this.travar(false); delete document.documentElement.dataset.tampa;
+    try{ sessionStorage.setItem("caixa-aberta", "1"); }catch(e){}
+    Visual.corDaBarra();
+  },
+  async fechar(){
+    if(this.fechada || !Visual.tema) return;
+    if(E.rota === "caixa") fecharMenu();
+    else {
+      const trocar = Camadas.marco; if(trocar) Camadas.marco = false;   // a página nova ocupa a entrada do menu no histórico
+      fecharMenu(); if(trocar) location.replace("#caixa"); else location.hash = "caixa";
+      await espera(90);
+    }
+    fecharBusca(); sairSelecao();
+    const el = $("#tampa"); el.classList.add("abrindo", "solta"); this.mostrar(); el.classList.add("solta"); $("#tampa-pula").classList.remove("hidden");
+    this.tocando = true; await this.cena.fechar({ casa: this.casa() }); this.tocando = false;
+    $("#tampa-pula").classList.add("hidden"); el.classList.remove("abrindo", "solta");
+    try{ sessionStorage.removeItem("caixa-aberta"); }catch(e){}
+    $("#tampa-bt").focus({ preventScroll: true });
+  }
+};
+$("#tampa-bt").onclick = () => Tampa.abrir();
+$("#tampa-pula").onclick = () => { if(Tampa.cena) Tampa.cena.pular(); };
+
+/* 8.4 Atalhos de teclado */
 function mostrarAtalhos(){
   const k = x => `<kbd>${x}</kbd>`;
-  const l = [[k("N"), "Escrever na caixa de captura"], [k("/"), "Buscar em tudo (inclui o texto dos prints)"], [k("1") + " a " + k("9"), "Ir para a coluna"], [k("S"), "Selecionar vários"], [k("Ctrl") + " + clique", "Selecionar um card"], [k("Enter"), "Guardar o que está na captura"], [k("Esc"), "Sair da busca, da seleção ou fechar a janela"], [k("?"), "Esta lista"]];
+  const l = [[k("N"), "Escrever na caixa de captura"], [k("/"), "Buscar em tudo (inclui o texto dos prints)"], [k("1") + " a " + k("9"), "Ir para a coluna"], [k("S"), "Selecionar vários"], [k("Ctrl") + " + clique", "Selecionar um card"], [k("Enter"), "Guardar o que está na captura"], [k("Esc"), "Sair da busca, da seleção ou fechar a janela"], [k("#tag"), "Etiqueta o que você está guardando"], [k("[ ]"), "No começo da linha, vira item de checklist"], [k("?"), "Esta lista"]];
   const j = janela(`<div class="janela-topo"><h3>Atalhos de teclado</h3><button class="ib" id="at-x" aria-label="Fechar">${ico("x")}</button></div>
     <div class="atalhos">${l.map(([a, d]) => `<span>${a}</span><span>${esc(d)}</span>`).join("")}</div>`);
   j.el.querySelector("#at-x").onclick = j.fechar;
 }
 document.addEventListener("keydown", e => {
-  if(document.querySelector(".janela-fundo") || $("#topo").classList.contains("hidden")) return;
+  if(document.querySelector(".janela-fundo") || $("#topo").classList.contains("hidden") || Tampa.fechada) return;
   const a = document.activeElement, digitando = a && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable);
   if(e.key === "Escape" && !digitando){ if(E.sel){ sairSelecao(); return; } if(!$("#busca").classList.contains("hidden")){ fecharBusca(); return; } fecharMenu(); }
   if(digitando || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -3236,12 +4804,13 @@ async function assExportar(){
    13. INICIALIZAÇÃO
    ===================================================================== */
 preencherIcones();
+Visual.aplicar(); Tampa.iniciar();
 Instalar.registrar();
 window.addEventListener("hashchange", irPara);
 (async function iniciar(){
   let docs = [];
   try{ await iniciarArmazenamento(); $("#modo-txt").textContent = Store.nome; docs = await Store.carregar(); }
-  catch(e){ console.error(e); main.innerHTML = `<div class="carregando"><div>Não consegui abrir sua caixa agora.<br><small style="display:block;max-width:440px;margin:8px auto 0;font-size:12px">${esc(explicarErro(e))}</small><button class="bt sec" style="margin-top:12px" onclick="location.reload()">Tentar de novo</button></div></div>`; return; }
+  catch(e){ console.error(e); Tampa.tirar(); main.innerHTML = `<div class="carregando"><div>Não consegui abrir sua caixa agora.<br><small style="display:block;max-width:440px;margin:8px auto 0;font-size:12px">${esc(explicarErro(e))}</small><button class="bt sec" style="margin-top:12px" onclick="location.reload()">Tentar de novo</button></div></div>`; return; }
   E.colunas = docs.filter(d => d.tipo === "coluna");
   E.itens = docs.filter(d => d.tipo === "item");
   E.assinaturas = docs.filter(d => d.tipo === "assinatura");
@@ -3260,7 +4829,7 @@ window.addEventListener("hashchange", irPara);
     salvar(E.meta);
   }
   adotarOrfaos();
-  irPara(); atualizarEstado(); Espelho.guardar();
+  irPara(); atualizarEstado(); Espelho.guardar(); Tampa.liberar();
   if(Store.id === "supabase") Store.reenviar();
   if(!Espelho.offline) limparLixeiraVencida().catch(e => console.warn("Lixeira:", e));
   Agenda.atualizarStatus().catch(e => console.warn("Agenda:", e));
